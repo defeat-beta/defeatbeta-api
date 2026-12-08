@@ -8,7 +8,9 @@ from copy import deepcopy
 from defeatbeta_api.client.hf_session import MetadataSession
 from defeatbeta_api.client.shared_resources import DATASET_SPECS, network_identity
 
-from defeatbeta_api.utils.const import stock_prices, tables
+from defeatbeta_api.utils.const import stock_prices, stock_split_events, tables
+
+HK_TABLES = frozenset({stock_prices, stock_split_events})
 
 
 class HuggingFaceClient:
@@ -121,8 +123,8 @@ class HuggingFaceClient:
             raise ValueError(
                 f"Unsupported market: {market!r}. Supported markets: HK, US"
             )
-        if normalized_market == "HK" and table != stock_prices:
+        if normalized_market == "HK" and table not in HK_TABLES:
             raise ValueError(
-                f"Unsupported HK table: {table!r}. Only stock_prices is available."
+                f"Unsupported HK table: {table!r}. Supported tables: {', '.join(sorted(HK_TABLES))}."
             )
         return f"{self.base_url}/resolve/main/data/{normalized_market}/{table}.parquet"

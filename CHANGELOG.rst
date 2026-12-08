@@ -4,6 +4,7 @@ Change Log
 0.0.64
 -------
 - feat: route daily price queries for Hong Kong equities and ETFs with a ``.HK`` suffix to ``data/HK/stock_prices.parquet``, preserving leading zeros and the existing US behavior; support mixed US/HK ``Tickers.price()`` queries and MCP ``get_stock_price`` with the existing DataFrame schema and date filters [`#198 <https://github.com/defeat-beta/defeatbeta-api/issues/198>`_]
+- feat: support Hong Kong split events in ``Ticker.splits()``. Symbols ending in ``.HK`` query ``data/HK/stock_split_events.parquet`` with the existing ``symbol``, ``report_date`` and ``split_factor`` columns [`#200 <https://github.com/defeat-beta/defeatbeta-api/issues/200>`_]
 - test: cover Hong Kong price routing, concurrent mixed-market queries, US/HK cache and footer isolation, and MCP date filtering; add an opt-in live price check for ``0700.HK``, ``9988.HK``, ``1299.HK`` and ``2800.HK`` [`#198 <https://github.com/defeat-beta/defeatbeta-api/issues/198>`_]
 
 0.0.63

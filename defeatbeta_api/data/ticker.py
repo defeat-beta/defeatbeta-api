@@ -11,7 +11,7 @@ from openpyxl.workbook import Workbook
 
 from defeatbeta_api.client.duckdb_client import get_duckdb_client
 from defeatbeta_api.client.duckdb_conf import Configuration
-from defeatbeta_api.client.hugging_face_client import HuggingFaceClient
+from defeatbeta_api.client.hugging_face_client import HK_TABLES, HuggingFaceClient
 from defeatbeta_api.data.balance_sheet import BalanceSheet
 from defeatbeta_api.data.finance_item import FinanceItem
 from defeatbeta_api.data.finance_value import FinanceValue
@@ -3306,7 +3306,7 @@ class Ticker:
         return self._query_data2(table_name, self.ticker)
 
     def _query_data2(self, table_name: str, ticker: str) -> pd.DataFrame:
-        if table_name == stock_prices and ticker.upper().endswith(".HK"):
+        if table_name in HK_TABLES and ticker.upper().endswith(".HK"):
             url = self.huggingface_client.get_url_path(table_name, market="HK")
         else:
             url = self.huggingface_client.get_url_path(table_name)

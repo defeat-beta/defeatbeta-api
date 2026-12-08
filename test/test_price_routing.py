@@ -1,4 +1,4 @@
-"""Offline regressions and opt-in live checks for US/HK price routing."""
+"""Offline regressions and opt-in live checks for US/HK data routing."""
 
 from concurrent.futures import ThreadPoolExecutor
 from importlib import import_module
@@ -19,7 +19,7 @@ from defeatbeta_api.client.duckdb_conf import Configuration
 from defeatbeta_api.client.hugging_face_client import HuggingFaceClient
 from defeatbeta_api.data.ticker import Ticker
 from defeatbeta_api.data.tickers import Tickers
-from defeatbeta_api.utils.const import stock_prices, tables
+from defeatbeta_api.utils.const import stock_prices, stock_split_events, tables
 from test.client_stub import bare_client
 
 
@@ -53,6 +53,17 @@ class TestPriceRouting(unittest.TestCase):
                 "TO ? (FORMAT PARQUET)", [str(path)])
             url = f"{self.urls.base_url}/resolve/main/data/{market}/stock_prices.parquet"
             self.sources[url] = path
+            splits_path = path.with_name("stock_split_events.parquet")
+            split = ("0700.HK", "2014-05-15", "5:1") if market == "HK" else ("AAPL", "2020-08-31", "4:1")
+            self.connection.execute(
+                f"CREATE TABLE splits_{market} (symbol VARCHAR, report_date VARCHAR, split_factor VARCHAR)"
+            )
+            self.connection.execute(f"INSERT INTO splits_{market} VALUES (?, ?, ?)", split)
+            self.connection.execute(
+                f"COPY splits_{market} TO ? (FORMAT PARQUET)", [str(splits_path)]
+            )
+            splits_url = f"{self.urls.base_url}/resolve/main/data/{market}/stock_split_events.parquet"
+            self.sources[splits_url] = splits_path
         self.client.query = Mock(side_effect=self.local_query)
         for target in ("get_duckdb_client", "Treasure", "CompanyMeta"):
             replacement = patch(f"defeatbeta_api.data.ticker.{target}")
@@ -88,7 +99,7 @@ class TestPriceRouting(unittest.TestCase):
 
     def test_hk_rejects_tables_that_are_not_published(self):
         for table in tables:
-            if table != stock_prices:
+            if table not in {stock_prices, stock_split_events}:
                 with self.subTest(table=table):
                     with self.assertRaisesRegex(ValueError, "Unsupported.*HK|HK.*supported"):
                         self.urls.get_url_path(table, market="HK")
@@ -140,12 +151,20 @@ class TestPriceRouting(unittest.TestCase):
         ticker = Ticker("0700.HK")
         with patch.object(self.client, "query", return_value=pd.DataFrame()) as query:
             ticker.info()
-            ticker.splits()
             ticker.dividends()
-        self.assertEqual(query.call_count, 3)
+        self.assertEqual(query.call_count, 2)
         for call in query.call_args_list:
             self.assertIn("/data/US/", call.args[0])
             self.assertNotIn("/data/HK/", call.args[0])
+
+    def test_splits_read_market_data_and_keep_existing_schema(self):
+        for symbol, expected in (("0700.hk", [("0700.HK", "2014-05-15", "5:1")]),
+                                 ("AAPL", [("AAPL", "2020-08-31", "4:1")]),
+                                 ("2800.HK", [])):
+            with self.subTest(symbol=symbol):
+                splits = Ticker(symbol).splits()
+                self.assertEqual(list(splits.columns), ["symbol", "report_date", "split_factor"])
+                self.assertEqual(list(splits.itertuples(index=False, name=None)), expected)
 
     def test_mixed_batch_routes_each_symbol_and_preserves_input_order(self):
         result = Tickers(["0700.hk", "AAPL", "2800.HK"], max_workers=3).price()
