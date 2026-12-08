@@ -8,9 +8,9 @@ from copy import deepcopy
 from defeatbeta_api.client.hf_session import MetadataSession
 from defeatbeta_api.client.shared_resources import DATASET_SPECS, network_identity
 
-from defeatbeta_api.utils.const import stock_prices, stock_split_events, tables
+from defeatbeta_api.utils.const import stock_dividend_events, stock_prices, stock_split_events, tables
 
-HK_TABLES = frozenset({stock_prices, stock_split_events})
+HK_TABLES = frozenset({stock_dividend_events, stock_prices, stock_split_events})
 
 
 class HuggingFaceClient:

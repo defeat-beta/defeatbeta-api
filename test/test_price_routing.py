@@ -19,7 +19,7 @@ from defeatbeta_api.client.duckdb_conf import Configuration
 from defeatbeta_api.client.hugging_face_client import HuggingFaceClient
 from defeatbeta_api.data.ticker import Ticker
 from defeatbeta_api.data.tickers import Tickers
-from defeatbeta_api.utils.const import stock_prices, stock_split_events, tables
+from defeatbeta_api.utils.const import stock_dividend_events, stock_prices, stock_split_events, tables
 from test.client_stub import bare_client
 
 
@@ -64,6 +64,17 @@ class TestPriceRouting(unittest.TestCase):
             )
             splits_url = f"{self.urls.base_url}/resolve/main/data/{market}/stock_split_events.parquet"
             self.sources[splits_url] = splits_path
+            dividends_path = path.with_name("stock_dividend_events.parquet")
+            dividend = ("0700.HK", "2026-05-15", 5.3) if market == "HK" else ("AAPL", "2026-05-11", 0.27)
+            self.connection.execute(
+                f"CREATE TABLE dividends_{market} (symbol VARCHAR, report_date VARCHAR, amount DECIMAL(20,4))"
+            )
+            self.connection.execute(f"INSERT INTO dividends_{market} VALUES (?, ?, ?)", dividend)
+            self.connection.execute(
+                f"COPY dividends_{market} TO ? (FORMAT PARQUET)", [str(dividends_path)]
+            )
+            dividends_url = f"{self.urls.base_url}/resolve/main/data/{market}/stock_dividend_events.parquet"
+            self.sources[dividends_url] = dividends_path
         self.client.query = Mock(side_effect=self.local_query)
         for target in ("get_duckdb_client", "Treasure", "CompanyMeta"):
             replacement = patch(f"defeatbeta_api.data.ticker.{target}")
@@ -99,7 +110,7 @@ class TestPriceRouting(unittest.TestCase):
 
     def test_hk_rejects_tables_that_are_not_published(self):
         for table in tables:
-            if table not in {stock_prices, stock_split_events}:
+            if table not in {stock_dividend_events, stock_prices, stock_split_events}:
                 with self.subTest(table=table):
                     with self.assertRaisesRegex(ValueError, "Unsupported.*HK|HK.*supported"):
                         self.urls.get_url_path(table, market="HK")
@@ -151,7 +162,7 @@ class TestPriceRouting(unittest.TestCase):
         ticker = Ticker("0700.HK")
         with patch.object(self.client, "query", return_value=pd.DataFrame()) as query:
             ticker.info()
-            ticker.dividends()
+            ticker.calendar()
         self.assertEqual(query.call_count, 2)
         for call in query.call_args_list:
             self.assertIn("/data/US/", call.args[0])
@@ -165,6 +176,21 @@ class TestPriceRouting(unittest.TestCase):
                 splits = Ticker(symbol).splits()
                 self.assertEqual(list(splits.columns), ["symbol", "report_date", "split_factor"])
                 self.assertEqual(list(splits.itertuples(index=False, name=None)), expected)
+
+    def test_dividends_read_market_data_and_keep_existing_schema(self):
+        for symbol, expected in (("0700.hk", [("0700.HK", "2026-05-15", 5.3)]),
+                                 ("AAPL", [("AAPL", "2026-05-11", 0.27)]),
+                                 ("2800.HK", [])):
+            with self.subTest(symbol=symbol):
+                dividends = Ticker(symbol).dividends()
+                self.assertEqual(list(dividends.columns), ["symbol", "report_date", "amount"])
+                self.assertEqual(list(dividends.itertuples(index=False, name=None)), expected)
+
+    def test_mixed_batch_dividends_route_each_symbol(self):
+        result = Tickers(["0700.hk", "AAPL", "2800.HK"], max_workers=3).dividends()
+        self.assertEqual(list(result.itertuples(index=False, name=None)), [
+            ("0700.HK", "2026-05-15", 5.3), ("AAPL", "2026-05-11", 0.27),
+        ])
 
     def test_mixed_batch_routes_each_symbol_and_preserves_input_order(self):
         result = Tickers(["0700.hk", "AAPL", "2800.HK"], max_workers=3).price()
