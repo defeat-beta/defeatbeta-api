@@ -8,9 +8,9 @@ from copy import deepcopy
 from defeatbeta_api.client.hf_session import MetadataSession
 from defeatbeta_api.client.shared_resources import DATASET_SPECS, network_identity
 
-from defeatbeta_api.utils.const import stock_dividend_events, stock_prices, stock_split_events, tables
+from defeatbeta_api.utils.const import stock_dividend_events, stock_news, stock_prices, stock_split_events, tables
 
-HK_TABLES = frozenset({stock_dividend_events, stock_prices, stock_split_events})
+HK_TABLES = frozenset({stock_dividend_events, stock_news, stock_prices, stock_split_events})
 
 
 class HuggingFaceClient:
@@ -128,3 +128,10 @@ class HuggingFaceClient:
                 f"Unsupported HK table: {table!r}. Supported tables: {', '.join(sorted(HK_TABLES))}."
             )
         return f"{self.base_url}/resolve/main/data/{normalized_market}/{table}.parquet"
+
+
+def get_symbol_url_path(client: HuggingFaceClient, table: str, symbol: str) -> str:
+    """Route symbol queries to HK only for tables published in that market."""
+    if table in HK_TABLES and symbol.upper().endswith(".HK"):
+        return client.get_url_path(table, market="HK")
+    return client.get_url_path(table)

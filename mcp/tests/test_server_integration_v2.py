@@ -48,6 +48,18 @@ class ServerV2IntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual("AAPL", news_payload["symbol"])
         self.assertLessEqual(news_payload["rows_returned"], 1)
 
+    async def test_hong_kong_news_includes_article_body(self):
+        async with Client(mcp) as client:
+            result = await client.call_tool("get_stock_news", {"symbol": "0700.hk", "max_rows": 1})
+
+        payload = self.parse_json_result(result)
+        self.assertEqual("0700.HK", payload["symbol"])
+        self.assertEqual(1, payload["rows_returned"])
+        self.assertTrue(payload["truncated"])
+        article = payload["news"][0]
+        self.assertIn("0700.HK", article["related_symbols"])
+        self.assertTrue(article["paragraphs"])
+
     async def test_parallel_price_calls_share_duckdb_safely(self):
         async with Client(mcp) as client:
             aapl, msft = await asyncio.gather(

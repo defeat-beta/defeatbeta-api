@@ -6,8 +6,8 @@ def get_stock_news(symbol: str, start_date: str = None, end_date: str = None, ma
     Retrieve historical news data for the specified symbol and optional date range, including full content.
 
     Args:
-        symbol (str): Stock ticker symbol (e.g., "AMD", "AAPL", "TSLA").
-                      Case-insensitive; will be converted to uppercase.
+        symbol (str): US or Hong Kong ticker (e.g., "AAPL", "0700.HK").
+                      Keep leading zeros. Symbols are case-insensitive.
         start_date (str, optional): Filter news on or after this date (YYYY-MM-DD).
         end_date (str, optional): Filter news on or before this date (YYYY-MM-DD).
         max_rows (int, optional): Maximum number of news items to return (default 50).
@@ -47,7 +47,7 @@ def get_stock_news(symbol: str, start_date: str = None, end_date: str = None, ma
                     "publisher": str,
                     "type": str,
                     "link": str,
-                    "related_symbols": list[str],
+                    "related_symbols": list[str],  # Matched symbol for per-symbol rows
                     "paragraphs": [
                         {
                             "paragraph_number": int,
@@ -64,7 +64,7 @@ def get_stock_news(symbol: str, start_date: str = None, end_date: str = None, ma
     symbol = symbol.upper()
     ticker = create_ticker(symbol)
     news = ticker.news()
-    df = news.get_news_list()
+    df = news.get_news_list().copy()
 
     if df.empty:
         return {"symbol": symbol, "rows_returned": 0, "truncated": False, "news": []}
@@ -108,6 +108,7 @@ def get_stock_news(symbol: str, start_date: str = None, end_date: str = None, ma
                 }
                 for p in news_list
             ]
+        related_symbols = row.get("related_symbols")
         news_items.append({
             "uuid": row["uuid"],
             "report_date": row["report_date"].strftime("%Y-%m-%d"),
@@ -115,7 +116,7 @@ def get_stock_news(symbol: str, start_date: str = None, end_date: str = None, ma
             "publisher": row.get("publisher"),
             "type": row.get("type"),
             "link": row.get("link"),
-            "related_symbols": row["related_symbols"] if isinstance(row.get("related_symbols"), list) else [],
+            "related_symbols": related_symbols if isinstance(related_symbols, list) else [symbol],
             "paragraphs": paragraphs
         })
 

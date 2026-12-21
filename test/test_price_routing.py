@@ -19,7 +19,7 @@ from defeatbeta_api.client.duckdb_conf import Configuration
 from defeatbeta_api.client.hugging_face_client import HuggingFaceClient
 from defeatbeta_api.data.ticker import Ticker
 from defeatbeta_api.data.tickers import Tickers
-from defeatbeta_api.utils.const import stock_dividend_events, stock_prices, stock_split_events, tables
+from defeatbeta_api.utils.const import stock_dividend_events, stock_news, stock_prices, stock_split_events, tables
 from test.client_stub import bare_client
 
 
@@ -75,6 +75,14 @@ class TestPriceRouting(unittest.TestCase):
             )
             dividends_url = f"{self.urls.base_url}/resolve/main/data/{market}/stock_dividend_events.parquet"
             self.sources[dividends_url] = dividends_path
+            news_path = path.with_name("stock_news.parquet")
+            # Each story is associated with multiple symbols, including a US-only test row for 1234.HK.
+            self.connection.execute(
+                "COPY (SELECT 'story-' || report_date AS uuid, symbol, 'Headline' AS title, "
+                f"'{market}' AS publisher, report_date, 'STORY' AS type, 'https://example.org' AS link, "
+                "[{'paragraph_number': 1, 'highlight': '', 'paragraph': 'Article ' || report_date}] AS news "
+                f"FROM prices_{market}) TO ? (FORMAT PARQUET)", [str(news_path)])
+            self.sources[f"{self.urls.base_url}/resolve/main/data/{market}/stock_news.parquet"] = news_path
         self.client.query = Mock(side_effect=self.local_query)
         for target in ("get_duckdb_client", "Treasure", "CompanyMeta"):
             replacement = patch(f"defeatbeta_api.data.ticker.{target}")
@@ -110,7 +118,7 @@ class TestPriceRouting(unittest.TestCase):
 
     def test_hk_rejects_tables_that_are_not_published(self):
         for table in tables:
-            if table not in {stock_dividend_events, stock_prices, stock_split_events}:
+            if table not in {stock_dividend_events, stock_news, stock_prices, stock_split_events}:
                 with self.subTest(table=table):
                     with self.assertRaisesRegex(ValueError, "Unsupported.*HK|HK.*supported"):
                         self.urls.get_url_path(table, market="HK")
@@ -198,21 +206,65 @@ class TestPriceRouting(unittest.TestCase):
                          ["0700.HK", "0700.HK", "AAPL", "AAPL", "2800.HK", "2800.HK"])
         self.assertEqual(list(result.columns), COLUMNS)
 
-    def test_mcp_price_inherits_hk_routing_and_date_filters(self):
+    def test_mixed_news_routes_metadata_and_article_by_symbol(self):
+        batch = Tickers(["0700.hk", "AAPL", "9988.HK"]).news()
+        self.client.query.assert_not_called()
+        for symbol, market in (("0700.HK", "HK"), ("AAPL", "US"), ("9988.HK", "HK")):
+            with self.subTest(symbol=symbol):
+                news = batch[symbol]
+                listing = news.get_news_list()
+                self.assertIs(news.get_news_list(), listing)
+                self.assertNotIn("news", listing.columns)
+                self.assertEqual(listing["symbol"].tolist(), [symbol, symbol])
+                self.assertEqual(listing["publisher"].tolist(), [market, market])
+                self.assertEqual(listing["uuid"].tolist(), ["story-2026-11-06", "story-2026-11-09"])
+                article = news.get_news(listing.iloc[-1]["uuid"]).iloc[0]
+                self.assertEqual(article["symbol"], symbol)
+                self.assertEqual(article["publisher"], market)
+                self.assertEqual(article["news"][0]["paragraph"], "Article 2026-11-09")
+        self.assertEqual(self.client.query.call_count, 6)
+
+    def test_missing_hk_news_does_not_fall_back_to_us(self):
+        news = Ticker("1234.HK").news()
+        self.assertTrue(news.get_news_list().empty)
+        with self.assertRaisesRegex(ValueError, "No news found"):
+            news.get_news("story-2026-11-09")
+
+    def load_mcp_tool(self, name):
         # Load the standalone tool without starting the optional MCP server.
         package = ModuleType("defeatbeta_mcp")
         package.__path__ = [str(Path(__file__).resolve().parents[1] / "mcp" / "src" / "defeatbeta_mcp")]
-        with patch.dict(sys.modules, {"defeatbeta_mcp": package}):
-            tool = import_module("defeatbeta_mcp.tools.price")
-            result = tool.get_stock_price("0700.hk", "2026-11-09", "2026-11-09")
-            self.assertEqual(result["symbol"], "0700.HK")
-            self.assertEqual(result["rows_returned"], 1)
-            self.assertFalse(result["truncated"])
-            self.assertEqual(result["latest_close"], 11.25)
-            self.assertEqual(result["data"], [{
-                "report_date": "2026-11-09", "open": 10.125, "high": 12.5,
-                "low": 9.75, "close": 11.25, "volume": 123456}])
-            self.assertIn("No historical data", tool.get_stock_price("1234.HK")["message"])
+        modules = patch.dict(sys.modules, {"defeatbeta_mcp": package})
+        modules.start()
+        self.addCleanup(modules.stop)
+        return import_module(f"defeatbeta_mcp.tools.{name}")
+
+    def test_mcp_news_filters_before_loading_article_bodies(self):
+        tool = self.load_mcp_tool("news")
+        result = tool.get_stock_news("0700.hk", max_rows=1)
+        self.assertEqual(self.client.query.call_count, 2)
+        self.assertTrue(result["truncated"])
+        self.assertEqual(result["rows_returned"], 1)
+        article = result["news"][0]
+        self.assertEqual(article["related_symbols"], ["0700.HK"])
+        self.assertEqual(article["paragraphs"][0]["paragraph"], "Article 2026-11-09")
+        filtered = tool.get_stock_news("0700.hk", "2026-11-06", "2026-11-06")
+        self.assertFalse(filtered["truncated"])
+        self.assertEqual(filtered["news"][0]["report_date"], "2026-11-06")
+        self.assertEqual(tool.get_stock_news("1234.HK")["news"], [])
+        self.assertEqual(tool.get_stock_news("AAPL", max_rows=1)["news"][0]["publisher"], "US")
+
+    def test_mcp_price_inherits_hk_routing_and_date_filters(self):
+        tool = self.load_mcp_tool("price")
+        result = tool.get_stock_price("0700.hk", "2026-11-09", "2026-11-09")
+        self.assertEqual(result["symbol"], "0700.HK")
+        self.assertEqual(result["rows_returned"], 1)
+        self.assertFalse(result["truncated"])
+        self.assertEqual(result["latest_close"], 11.25)
+        self.assertEqual(result["data"], [{
+            "report_date": "2026-11-09", "open": 10.125, "high": 12.5,
+            "low": 9.75, "close": 11.25, "volume": 123456}])
+        self.assertIn("No historical data", tool.get_stock_price("1234.HK")["message"])
 
     def test_concurrent_markets_do_not_change_each_others_routes(self):
         symbols = ["AAPL", "0700.HK", "2800.HK", "9988.HK"] * 4

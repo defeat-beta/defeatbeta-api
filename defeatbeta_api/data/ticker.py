@@ -11,7 +11,7 @@ from openpyxl.workbook import Workbook
 
 from defeatbeta_api.client.duckdb_client import get_duckdb_client
 from defeatbeta_api.client.duckdb_conf import Configuration
-from defeatbeta_api.client.hugging_face_client import HK_TABLES, HuggingFaceClient
+from defeatbeta_api.client.hugging_face_client import HuggingFaceClient, get_symbol_url_path
 from defeatbeta_api.data.balance_sheet import BalanceSheet
 from defeatbeta_api.data.finance_item import FinanceItem
 from defeatbeta_api.data.finance_value import FinanceValue
@@ -29,7 +29,7 @@ from defeatbeta_api.utils.const import stock_profile, stock_earning_calendar, st
     stock_split_events, \
     stock_dividend_events, stock_tailing_eps, \
     stock_prices, stock_statement, income_statement, balance_sheet, cash_flow, quarterly, annual, \
-    stock_earning_call_transcripts, stock_news, stock_revenue_breakdown, stock_shares_outstanding, exchange_rate, \
+    stock_earning_call_transcripts, stock_revenue_breakdown, stock_shares_outstanding, exchange_rate, \
     stock_sec_filing
 from defeatbeta_api.utils.util import load_finance_template, parse_all_title_keys, income_statement_template_type, \
     balance_sheet_template_type, cash_flow_template_type, sp500_cagr_returns_rolling, validate_dcf_directory, \
@@ -3306,10 +3306,7 @@ class Ticker:
         return self._query_data2(table_name, self.ticker)
 
     def _query_data2(self, table_name: str, ticker: str) -> pd.DataFrame:
-        if table_name in HK_TABLES and ticker.upper().endswith(".HK"):
-            url = self.huggingface_client.get_url_path(table_name, market="HK")
-        else:
-            url = self.huggingface_client.get_url_path(table_name)
+        url = get_symbol_url_path(self.huggingface_client, table_name, ticker)
         sql = load_sql(
             "select_all_by_symbol",
                         ticker = ticker,

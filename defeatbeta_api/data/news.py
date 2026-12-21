@@ -9,7 +9,7 @@ from rich.table import Table
 from rich.text import Text
 
 from defeatbeta_api.client.duckdb_client import DuckDBClient
-from defeatbeta_api.client.hugging_face_client import HuggingFaceClient
+from defeatbeta_api.client.hugging_face_client import HuggingFaceClient, get_symbol_url_path
 from defeatbeta_api.data.sql.sql_loader import load_sql
 from defeatbeta_api.utils.const import stock_news
 from defeatbeta_api.utils.util import in_notebook
@@ -45,7 +45,7 @@ class News:
         huggingface_client: HuggingFaceClient,
         log_level: str,
     ):
-        self.ticker = ticker
+        self.ticker = ticker.upper()
         self.duckdb_client = duckdb_client
         self.huggingface_client = huggingface_client
         self.log_level = log_level
@@ -53,13 +53,13 @@ class News:
 
     def get_news_list(self) -> pd.DataFrame:
         if self._list_cache is None:
-            url = self.huggingface_client.get_url_path(stock_news)
+            url = get_symbol_url_path(self.huggingface_client, stock_news, self.ticker)
             sql = load_sql("select_news_list_by_symbol", ticker=self.ticker, url=url)
             self._list_cache = self.duckdb_client.query(sql)
         return self._list_cache
 
     def get_news(self, uuid: str) -> pd.DataFrame:
-        url = self.huggingface_client.get_url_path(stock_news)
+        url = get_symbol_url_path(self.huggingface_client, stock_news, self.ticker)
         sql = load_sql(
             "select_news_by_uuid",
             uuid=uuid,
