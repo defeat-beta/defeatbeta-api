@@ -72,6 +72,7 @@ class Ticker:
         return self.duckdb_client.query(sql)
 
     def officers(self) -> pd.DataFrame:
+        """Return Yahoo's officer roster. HK pay and option values are in whole HKD."""
         return self._query_data(stock_officers)
 
     def calendar(self) -> pd.DataFrame:

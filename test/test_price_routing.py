@@ -20,7 +20,7 @@ from defeatbeta_api.client.hugging_face_client import HuggingFaceClient
 from defeatbeta_api.data.ticker import Ticker
 from defeatbeta_api.data.tickers import Tickers
 from defeatbeta_api.utils.const import (
-    stock_dividend_events, stock_news, stock_prices, stock_profile, stock_split_events, tables,
+    stock_dividend_events, stock_news, stock_officers, stock_prices, stock_profile, stock_split_events, tables,
 )
 from test.client_stub import bare_client
 
@@ -96,6 +96,16 @@ class TestPriceRouting(unittest.TestCase):
             self.connection.executemany(f"INSERT INTO profiles_{market} VALUES (?, ?, ?, ?, ?)", records)
             self.connection.execute(f"COPY profiles_{market} TO ? (FORMAT PARQUET)", [str(profile_path)])
             self.sources[f"{self.urls.base_url}/resolve/main/data/{market}/stock_profile.parquet"] = profile_path
+            officers_path = path.with_name("stock_officers.parquet")
+            self.connection.execute(
+                f"CREATE TABLE officers_{market} (symbol VARCHAR, name VARCHAR, title VARCHAR, "
+                "age BIGINT, born BIGINT, pay BIGINT, exercised BIGINT, unexercised BIGINT, report_date VARCHAR)")
+            roles = [("0700.HK", "CEO", 0), ("0700.HK", "Director", None)] if market == "HK" else [
+                ("AAPL", "CEO", 123), ("1234.HK", "Director", 10)]
+            self.connection.executemany(
+                f"INSERT INTO officers_{market} VALUES (?, 'Lee', ?, NULL, NULL, ?, 0, NULL, '2026-12-22')", roles)
+            self.connection.execute(f"COPY officers_{market} TO ? (FORMAT PARQUET)", [str(officers_path)])
+            self.sources[f"{self.urls.base_url}/resolve/main/data/{market}/stock_officers.parquet"] = officers_path
         self.client.query = Mock(side_effect=self.local_query)
         for target in ("get_duckdb_client", "Treasure", "CompanyMeta"):
             replacement = patch(f"defeatbeta_api.data.ticker.{target}")
@@ -131,7 +141,8 @@ class TestPriceRouting(unittest.TestCase):
 
     def test_hk_rejects_tables_that_are_not_published(self):
         for table in tables:
-            if table not in {stock_dividend_events, stock_news, stock_prices, stock_profile, stock_split_events}:
+            if table not in {stock_dividend_events, stock_news, stock_officers, stock_prices,
+                             stock_profile, stock_split_events}:
                 with self.subTest(table=table):
                     with self.assertRaisesRegex(ValueError, "Unsupported.*HK|HK.*supported"):
                         self.urls.get_url_path(table, market="HK")
@@ -182,12 +193,32 @@ class TestPriceRouting(unittest.TestCase):
     def test_other_table_queries_keep_their_existing_us_paths(self):
         ticker = Ticker("0700.HK")
         with patch.object(self.client, "query", return_value=pd.DataFrame()) as query:
-            ticker.officers()
+            ticker.ttm_eps()
             ticker.calendar()
         self.assertEqual(query.call_count, 2)
         for call in query.call_args_list:
             self.assertIn("/data/US/", call.args[0])
             self.assertNotIn("/data/HK/", call.args[0])
+
+    def test_officers_keep_distinct_titles_in_mixed_markets(self):
+        rows = Tickers(["0700.hk", "AAPL", "1234.HK"]).officers()
+        self.assertEqual(rows["symbol"].tolist(), ["0700.HK", "0700.HK", "AAPL"])
+        self.assertEqual(set(rows.iloc[:2]["title"]), {"CEO", "Director"})
+        self.assertEqual(rows.iloc[-1]["pay"], 123)
+        self.assertTrue(Ticker("1234.HK").officers().empty)
+
+    def test_mcp_officers_keep_zero_pay_and_nulls(self):
+        tool = self.load_mcp_tool("officers")
+        result = tool.get_stock_officers("0700.hk")
+        self.assertEqual(result["symbol"], "0700.HK")
+        self.assertEqual(result["rows_returned"], 2)
+        roles = {row["title"]: row for row in result["officers"]}
+        self.assertEqual(roles["CEO"]["pay"], 0)
+        self.assertIsNone(roles["Director"]["pay"])
+        self.assertEqual(roles["Director"]["exercised"], 0)
+        self.assertIsNone(roles["Director"]["unexercised"])
+        self.assertEqual(tool.get_stock_officers("1234.HK")["officers"], [])
+        self.assertEqual(tool.get_stock_officers("AAPL")["officers"][0]["pay"], 123)
 
     def test_profiles_keep_country_null_headcount_and_mixed_market_order(self):
         profiles = Tickers(["0700.hk", "AAPL", "1299.HK", "1234.HK"]).info()

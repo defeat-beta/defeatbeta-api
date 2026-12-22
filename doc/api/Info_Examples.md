@@ -96,6 +96,27 @@ ticker.sec_filing()
 
 
 ## 3. Stock Officers
+
+Use the same methods for US and Hong Kong listings. Keep leading zeros in
+Hong Kong tickers. The MCP tool `get_stock_officers` accepts the same symbols.
+
+```python
+from defeatbeta_api.data.ticker import Ticker
+from defeatbeta_api.data.tickers import Tickers
+
+officers = Ticker("0700.HK").officers()
+print(officers[["name", "title", "pay", "report_date"]])
+combined = Tickers(["AAPL", "9988.HK", "1299.HK"]).officers()
+```
+
+The roster includes people listed by Yahoo Finance and may omit some board
+members. A name can appear under several titles. For HKD listings, `pay`,
+`exercised` and `unexercised` are monetary values in whole Hong Kong dollars
+as shown in the [Yahoo executive profile](https://au.finance.yahoo.com/quote/0700.HK/profile/).
+The option fields measure monetary value. Missing values remain null and
+explicit zeros stay zero. `report_date` records the collection date. The
+compensation period can be earlier or differ between issuers.
+
 ```python
 ticker.officers()
 ```

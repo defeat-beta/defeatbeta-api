@@ -11,7 +11,7 @@ def get_stock_officers(symbol: str):
     and equity-related information when available.
 
     Args:
-        symbol (str): Stock ticker symbol (e.g., "TSLA", "AAPL").
+        symbol (str): US or Hong Kong ticker (e.g., "AAPL", "0700.HK"). Keep leading zeros.
                       Case-insensitive and will be converted to uppercase.
 
     Returns:
@@ -36,9 +36,9 @@ def get_stock_officers(symbol: str):
     Notes:
         - Data is sourced from the defeatbeta dataset via `ticker.officers()`.
         - Missing or unavailable numeric values are returned as `null`.
-        - Equity-related fields:
-            - exercised: Number of stock options exercised
-            - unexercised: Number of stock options unexercised
+        - Pay and option values are monetary amounts. Hong Kong amounts use whole HKD.
+        - exercised and unexercised are the values of exercised and outstanding options.
+        - One person may appear under multiple titles. The roster is a Yahoo snapshot.
         - The list may include both executive officers and senior managers,
           depending on company disclosure.
         - If no officer data is available, an empty list is returned.
@@ -60,7 +60,7 @@ def get_stock_officers(symbol: str):
     ].copy()
 
     # Convert pandas NA to None for clean JSON serialization
-    officers_df = officers_df.where(officers_df.notna(), None)
+    officers_df = officers_df.astype(object).where(officers_df.notna(), None)
 
     return {
         "symbol": symbol,
