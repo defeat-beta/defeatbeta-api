@@ -4,11 +4,6 @@
 
 Click [here](../doc/mcp/README.md) to discover more ways to use MCP and explore additional use cases and best practices.
 
-With `defeatbeta-api` 0.0.64 or later, `get_stock_news` supports Hong Kong
-listings alongside US stocks. Use `{"symbol": "0700.HK", "max_rows": 3}`
-to request up to three recent articles with their paragraphs. Keep leading
-zeros in Hong Kong symbols.
-
 ## Overall Architecture
 
 ```text

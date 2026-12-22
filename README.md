@@ -94,6 +94,21 @@ outside the company metadata catalog. The MCP `get_stock_price` tool also accept
 `.HK` symbols with its existing date filters and row limit. This support covers
 daily prices; cross-market beta and HK financial ratios require separate work.
 
+#### Example: Company Profiles
+
+```python
+from defeatbeta_api.data.ticker import Ticker
+from defeatbeta_api.data.tickers import Tickers
+
+profile = Ticker("0700.HK").info()
+profiles = Tickers(["AAPL", "9988.HK", "1299.HK"]).info()
+print(profiles[["symbol", "country", "industry", "full_time_employees"]])
+```
+
+Hong Kong profiles use the same columns as US profiles. The company country
+comes from Yahoo Finance and can differ from the listing market. Missing
+employee counts stay null. The MCP tool `get_stock_profile` accepts the same symbols.
+
 #### Example: Accessing Financial Statements
 
 ```python

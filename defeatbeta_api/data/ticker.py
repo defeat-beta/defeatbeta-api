@@ -63,6 +63,7 @@ class Ticker:
         )
 
     def info(self) -> pd.DataFrame:
+        """Return the listing's profile, preserving the company's reported country."""
         return self._query_data(stock_profile)
 
     def sec_filing(self) -> pd.DataFrame:
@@ -2616,6 +2617,9 @@ class Ticker:
         })
 
     def _industry(self) -> str:
+        # Industry calculations still use the US peer universe and financial statements.
+        if self.ticker.endswith(".HK"):
+            raise ValueError(f"Industry metrics are unavailable for Hong Kong listings: {self.ticker}")
         industry = self.info()['industry']
         if isinstance(industry, pd.Series):
             # Tickers without a profile row have no industry either.

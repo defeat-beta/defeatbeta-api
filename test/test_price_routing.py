@@ -19,7 +19,9 @@ from defeatbeta_api.client.duckdb_conf import Configuration
 from defeatbeta_api.client.hugging_face_client import HuggingFaceClient
 from defeatbeta_api.data.ticker import Ticker
 from defeatbeta_api.data.tickers import Tickers
-from defeatbeta_api.utils.const import stock_dividend_events, stock_news, stock_prices, stock_split_events, tables
+from defeatbeta_api.utils.const import (
+    stock_dividend_events, stock_news, stock_prices, stock_profile, stock_split_events, tables,
+)
 from test.client_stub import bare_client
 
 
@@ -83,6 +85,17 @@ class TestPriceRouting(unittest.TestCase):
                 "[{'paragraph_number': 1, 'highlight': '', 'paragraph': 'Article ' || report_date}] AS news "
                 f"FROM prices_{market}) TO ? (FORMAT PARQUET)", [str(news_path)])
             self.sources[f"{self.urls.base_url}/resolve/main/data/{market}/stock_news.parquet"] = news_path
+            profile_path = path.with_name("stock_profile.parquet")
+            self.connection.execute(
+                f"CREATE TABLE profiles_{market} (symbol VARCHAR, country VARCHAR, industry VARCHAR, "
+                "full_time_employees BIGINT, web_site VARCHAR)")
+            records = ([("0700.HK", "China", "Software", 123, "https://example.org"),
+                        ("1299.HK", "Hong Kong", "Insurance-Life", None, None)]
+                       if market == "HK" else [("AAPL", "United States", "Software", 100, None),
+                                               ("1234.HK", "United States", "Software", 1, None)])
+            self.connection.executemany(f"INSERT INTO profiles_{market} VALUES (?, ?, ?, ?, ?)", records)
+            self.connection.execute(f"COPY profiles_{market} TO ? (FORMAT PARQUET)", [str(profile_path)])
+            self.sources[f"{self.urls.base_url}/resolve/main/data/{market}/stock_profile.parquet"] = profile_path
         self.client.query = Mock(side_effect=self.local_query)
         for target in ("get_duckdb_client", "Treasure", "CompanyMeta"):
             replacement = patch(f"defeatbeta_api.data.ticker.{target}")
@@ -118,7 +131,7 @@ class TestPriceRouting(unittest.TestCase):
 
     def test_hk_rejects_tables_that_are_not_published(self):
         for table in tables:
-            if table not in {stock_dividend_events, stock_news, stock_prices, stock_split_events}:
+            if table not in {stock_dividend_events, stock_news, stock_prices, stock_profile, stock_split_events}:
                 with self.subTest(table=table):
                     with self.assertRaisesRegex(ValueError, "Unsupported.*HK|HK.*supported"):
                         self.urls.get_url_path(table, market="HK")
@@ -169,12 +182,35 @@ class TestPriceRouting(unittest.TestCase):
     def test_other_table_queries_keep_their_existing_us_paths(self):
         ticker = Ticker("0700.HK")
         with patch.object(self.client, "query", return_value=pd.DataFrame()) as query:
-            ticker.info()
+            ticker.officers()
             ticker.calendar()
         self.assertEqual(query.call_count, 2)
         for call in query.call_args_list:
             self.assertIn("/data/US/", call.args[0])
             self.assertNotIn("/data/HK/", call.args[0])
+
+    def test_profiles_keep_country_null_headcount_and_mixed_market_order(self):
+        profiles = Tickers(["0700.hk", "AAPL", "1299.HK", "1234.HK"]).info()
+        self.assertEqual(profiles["symbol"].tolist(), ["0700.HK", "AAPL", "1299.HK"])
+        self.assertEqual(profiles["country"].tolist(), ["China", "United States", "Hong Kong"])
+        self.assertTrue(pd.isna(profiles.iloc[-1]["full_time_employees"]))
+        self.assertTrue(Ticker("1234.HK").info().empty)
+
+    def test_hk_profiles_do_not_select_us_industry_peers(self):
+        with self.assertRaisesRegex(ValueError, "Industry metrics are unavailable"):
+            Ticker("0700.HK").industry_ttm_pe()
+        tickers = Tickers(["0700.HK", "AAPL", "1299.HK"])
+        representatives = tickers._get_industry_representative_tickers()
+        self.assertEqual({k: t.ticker for k, t in representatives.items()}, {"Software": "AAPL"})
+
+    def test_mcp_profiles_return_json_null_for_missing_values(self):
+        tool = self.load_mcp_tool("profile")
+        self.assertEqual(tool.get_stock_profile("0700.hk")["country"], "China")
+        sparse = tool.get_stock_profile("1299.HK")
+        self.assertIsNone(sparse["full_time_employees"])
+        self.assertIsNone(sparse["web_site"])
+        self.assertEqual(tool.get_stock_profile("1234.HK"), {})
+        self.assertEqual(tool.get_stock_profile("AAPL")["country"], "United States")
 
     def test_splits_read_market_data_and_keep_existing_schema(self):
         for symbol, expected in (("0700.hk", [("0700.HK", "2014-05-15", "5:1")]),

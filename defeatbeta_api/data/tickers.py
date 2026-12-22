@@ -97,11 +97,13 @@ class Tickers:
 
         Fetches info() for all tickers in parallel, groups by industry, and
         keeps one representative ticker per industry (the first one encountered).
-        Tickers with an unknown or missing industry are skipped.
+        Only US peers are available. Skip HK symbols and missing industries.
         """
         info_results = self._run_parallel("info")
         seen: Dict[str, "Ticker"] = {}
         for symbol in self.tickers:
+            if symbol.endswith(".HK"):
+                continue
             info = info_results.get(symbol)
             if info is None or info.empty:
                 continue

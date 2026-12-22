@@ -3,6 +3,7 @@ Change Log
 
 0.0.64
 -------
+- feat: support Hong Kong company profiles in ``Ticker.info()``, mixed-market ``Tickers.info()`` and MCP ``get_stock_profile``. Keep the reported company country and nullable employee counts [`#216 <https://github.com/defeat-beta/defeatbeta-api/issues/216>`_]
 - feat: support Hong Kong news in ``Ticker.news()``, mixed-market ``Tickers.news()`` and MCP ``get_stock_news``. Symbols ending in ``.HK`` read article lists and bodies from ``data/HK/stock_news.parquet`` [`#213 <https://github.com/defeat-beta/defeatbeta-api/issues/213>`_]
 - feat: route daily price queries for Hong Kong equities and ETFs with a ``.HK`` suffix to ``data/HK/stock_prices.parquet``, preserving leading zeros and the existing US behavior; support mixed US/HK ``Tickers.price()`` queries and MCP ``get_stock_price`` with the existing DataFrame schema and date filters [`#198 <https://github.com/defeat-beta/defeatbeta-api/issues/198>`_]
 - feat: support Hong Kong split events in ``Ticker.splits()``. Symbols ending in ``.HK`` query ``data/HK/stock_split_events.parquet`` with the existing ``symbol``, ``report_date`` and ``split_factor`` columns [`#200 <https://github.com/defeat-beta/defeatbeta-api/issues/200>`_]

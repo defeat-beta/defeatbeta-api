@@ -1,3 +1,5 @@
+import pandas as pd
+
 from .util import create_ticker
 
 
@@ -6,20 +8,20 @@ def get_stock_profile(symbol: str):
         Retrieve the basic company profile information for a given stock symbol.
 
         Args:
-            symbol (str): The stock ticker symbol, e.g., "TSLA" or "tsla" (will be automatically converted to uppercase).
+            symbol (str): US or Hong Kong ticker, e.g., "TSLA" or "0700.HK". Keep leading zeros.
 
         Returns:
             dict: A dictionary containing the company's basic profile information. Common keys include:
                 - symbol: Stock ticker symbol
                 - address: Company headquarters address
                 - city: City where the company is headquartered
-                - country: Country of headquarters
+                - country: Company country as reported by Yahoo, independent of listing exchange
                 - phone: Company phone number
                 - zip: Postal/ZIP code
                 - industry: Industry classification
                 - sector: Sector classification
                 - long_business_summary: Detailed business description/summary
-                - full_time_employees: Number of full-time employees
+                - full_time_employees: Number of full-time employees, or null if unavailable
                 - web_site: Official company website URL
                 - report_date: Date of the data report or last update
 
@@ -47,7 +49,6 @@ def get_stock_profile(symbol: str):
     symbol = symbol.upper()
     ticker = create_ticker(symbol)
     df = ticker.info()
-    # Convert the first row of the DataFrame to dict; return empty dict if no data
-    profile = df.iloc[0].to_dict() if not df.empty else {}
-
-    return profile
+    if df.empty:
+        return {}
+    return {key: None if pd.isna(value) else value for key, value in df.iloc[0].to_dict().items()}

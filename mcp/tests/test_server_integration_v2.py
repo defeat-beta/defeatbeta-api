@@ -48,6 +48,15 @@ class ServerV2IntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual("AAPL", news_payload["symbol"])
         self.assertLessEqual(news_payload["rows_returned"], 1)
 
+    async def test_hong_kong_profile_uses_reported_country(self):
+        async with Client(mcp) as client:
+            result = await client.call_tool("get_stock_profile", {"symbol": "0700.hk"})
+        profile = self.parse_json_result(result)
+        self.assertEqual("0700.HK", profile["symbol"])
+        self.assertEqual("China", profile["country"])
+        self.assertIn("full_time_employees", profile)
+        self.assertTrue(profile["long_business_summary"])
+
     async def test_hong_kong_news_includes_article_body(self):
         async with Client(mcp) as client:
             result = await client.call_tool("get_stock_news", {"symbol": "0700.hk", "max_rows": 1})

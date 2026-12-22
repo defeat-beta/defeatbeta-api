@@ -29,6 +29,23 @@ ticker.info()
 0   TSLA  1 Tesla Road  Austin  United States  512 516 8177  78725  Auto Manufacturers  Consumer Cyclical  Tesla, Inc. designs, develops, manufactures, l...               125665  https://www.tesla.com  2025-04-12
 ```
 
+For Hong Kong listings, keep the leading zeros and the `.HK` suffix.
+`Ticker.info()` reads `data/HK/stock_profile.parquet` and returns an empty
+DataFrame if the listing has no profile. Company country, sector, industry,
+contact details and business summary use the same fields as US profiles.
+Check missing employee counts with `pandas.isna`. MCP `get_stock_profile`
+returns JSON null for missing fields and an empty object for a missing profile.
+
+```python
+from defeatbeta_api.data.tickers import Tickers
+
+profiles = Tickers(["0700.HK", "1299.HK", "AAPL"]).info()
+print(profiles[["symbol", "country", "industry", "full_time_employees"]])
+```
+
+Industry metrics use US peers only. Batch industry calculations skip Hong
+Kong listings, and individual Hong Kong industry calculations raise `ValueError`.
+
 ## 2. SEC Filing
 **Description:** Contains SEC (U.S. Securities and Exchange Commission) filing records for publicly traded companies. Supported form types include:
 - **US Domestic Company Forms:**
