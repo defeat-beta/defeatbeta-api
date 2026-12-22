@@ -3,6 +3,7 @@ Change Log
 
 0.0.64
 -------
+- feat: support Hong Kong earnings calls in ``Ticker.earning_call_transcripts()``, mixed-market ``Tickers.earning_call_transcripts()`` and MCP. Preserve the reported fiscal year and index H1 and H2 under quarters 2 and 4 [`#214 <https://github.com/defeat-beta/defeatbeta-api/issues/214>`_]
 - feat: support Hong Kong officer rosters in ``Ticker.officers()``, mixed-market ``Tickers.officers()`` and MCP ``get_stock_officers``. Preserve distinct roles and distinguish missing compensation from zero [`#217 <https://github.com/defeat-beta/defeatbeta-api/issues/217>`_]
 - feat: support Hong Kong company profiles in ``Ticker.info()``, mixed-market ``Tickers.info()`` and MCP ``get_stock_profile``. Keep the reported company country and nullable employee counts [`#216 <https://github.com/defeat-beta/defeatbeta-api/issues/216>`_]
 - feat: support Hong Kong news in ``Ticker.news()``, mixed-market ``Tickers.news()`` and MCP ``get_stock_news``. Symbols ending in ``.HK`` read article lists and bodies from ``data/HK/stock_news.parquet`` [`#213 <https://github.com/defeat-beta/defeatbeta-api/issues/213>`_]

@@ -29,7 +29,7 @@ from defeatbeta_api.utils.const import stock_profile, stock_earning_calendar, st
     stock_split_events, \
     stock_dividend_events, stock_tailing_eps, \
     stock_prices, stock_statement, income_statement, balance_sheet, cash_flow, quarterly, annual, \
-    stock_earning_call_transcripts, stock_revenue_breakdown, stock_shares_outstanding, exchange_rate, \
+    stock_revenue_breakdown, stock_shares_outstanding, exchange_rate, \
     stock_sec_filing
 from defeatbeta_api.utils.util import load_finance_template, parse_all_title_keys, income_statement_template_type, \
     balance_sheet_template_type, cash_flow_template_type, sp500_cagr_returns_rolling, validate_dcf_directory, \
@@ -293,6 +293,7 @@ class Ticker:
         return self._generate_margin('fcf', 'annual', 'free_cash_flow', 'fcf_margin')
 
     def earning_call_transcripts(self) -> Transcripts:
+        """Access US or HK earnings calls. Half-year periods H1 and H2 use Q2 and Q4."""
         return Transcripts(
             self.ticker,
             self.duckdb_client,

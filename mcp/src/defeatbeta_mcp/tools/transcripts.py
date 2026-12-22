@@ -14,7 +14,7 @@ def get_stock_earning_call_transcripts_list(symbol: str):
       - Select a specific period for detailed transcript retrieval
 
     Args:
-        symbol (str): Stock ticker symbol (e.g., "TSLA", "AAPL").
+        symbol (str): US or Hong Kong ticker (e.g., "AAPL", "0700.HK"). Keep leading zeros.
                       Case-insensitive and will be converted to uppercase.
 
     Returns:
@@ -46,7 +46,8 @@ def get_stock_earning_call_transcripts_list(symbol: str):
 
     Notes:
         - This tool provides metadata only.
-        - Use `get_earning_call_transcript` to retrieve the full transcript
+        - Half-year calls H1 and H2 use fiscal quarters 2 and 4 respectively.
+        - Use `get_stock_earning_call_transcript` to retrieve the full transcript
           for a specific fiscal year and quarter.
     """
     symbol = symbol.upper()
@@ -85,9 +86,9 @@ def get_stock_earning_call_transcript(
     year and quarter, including speaker attribution and paragraph order.
 
     Args:
-        symbol (str): Stock ticker symbol (e.g., "TSLA").
+        symbol (str): US or Hong Kong ticker (e.g., "AAPL", "0700.HK"). Keep leading zeros.
         fiscal_year (int): Fiscal year (e.g., 2024).
-        fiscal_quarter (int): Fiscal quarter (1–4).
+        fiscal_quarter (int): Fiscal quarter (1–4). Use 2 for H1 and 4 for H2.
 
     Returns:
         dict: A dictionary with the following structure:
@@ -118,6 +119,7 @@ def get_stock_earning_call_transcript(
             even though the calendar year is still 2025.
 
     Notes:
+        - A missing Hong Kong call returns an empty paragraphs list.
         - Transcript content can be large and may consume many tokens.
         - Intended for summarization, Q&A, or qualitative analysis of management commentary.
     """
@@ -125,19 +127,18 @@ def get_stock_earning_call_transcript(
     ticker = create_ticker(symbol)
 
     transcripts = ticker.earning_call_transcripts()
-    df = transcripts.get_transcript(fiscal_year, fiscal_quarter)
-
-    if df.empty:
-        return {
-            "symbol": symbol,
-            "fiscal_year": fiscal_year,
-            "fiscal_quarter": fiscal_quarter,
-            "paragraphs": []
-        }
+    try:
+        df = transcripts.get_transcript(fiscal_year, fiscal_quarter)
+    except ValueError as exc:
+        if not symbol.endswith(".HK") or str(exc) != f"No transcript found for FY{fiscal_year} Q{fiscal_quarter}":
+            raise
+        paragraphs = []
+    else:
+        paragraphs = df.to_dict(orient="records")
 
     return {
         "symbol": symbol,
         "fiscal_year": fiscal_year,
         "fiscal_quarter": fiscal_quarter,
-        "paragraphs": df.to_dict(orient="records")
+        "paragraphs": paragraphs
     }

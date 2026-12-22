@@ -18,7 +18,7 @@ except ImportError:
     from IPython.core.display import HTML
 
 from defeatbeta_api.client.duckdb_client import DuckDBClient, _console_logger
-from defeatbeta_api.client.hugging_face_client import HuggingFaceClient
+from defeatbeta_api.client.hugging_face_client import HuggingFaceClient, get_symbol_url_path
 from defeatbeta_api.client.openai_conf import OpenAIConfiguration
 from defeatbeta_api.data.sql.sql_loader import load_sql
 from defeatbeta_api.utils.const import stock_earning_call_transcripts
@@ -50,7 +50,7 @@ class Transcripts:
         huggingface_client: HuggingFaceClient,
         log_level: str,
     ):
-        self.ticker = ticker
+        self.ticker = ticker.upper()
         self.duckdb_client = duckdb_client
         self.huggingface_client = huggingface_client
         self._list_cache: Optional[pd.DataFrame] = None
@@ -58,13 +58,13 @@ class Transcripts:
 
     def get_transcripts_list(self) -> pd.DataFrame:
         if self._list_cache is None:
-            url = self.huggingface_client.get_url_path(stock_earning_call_transcripts)
+            url = get_symbol_url_path(self.huggingface_client, stock_earning_call_transcripts, self.ticker)
             sql = load_sql("select_transcripts_list_by_symbol", ticker=self.ticker, url=url)
             self._list_cache = self.duckdb_client.query(sql)
         return self._list_cache
 
     def get_transcript(self, fiscal_year: int, fiscal_quarter: int) -> pd.DataFrame:
-        url = self.huggingface_client.get_url_path(stock_earning_call_transcripts)
+        url = get_symbol_url_path(self.huggingface_client, stock_earning_call_transcripts, self.ticker)
         sql = load_sql(
             "select_transcript_by_symbol_and_period",
             ticker=self.ticker,

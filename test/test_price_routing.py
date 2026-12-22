@@ -20,7 +20,8 @@ from defeatbeta_api.client.hugging_face_client import HuggingFaceClient
 from defeatbeta_api.data.ticker import Ticker
 from defeatbeta_api.data.tickers import Tickers
 from defeatbeta_api.utils.const import (
-    stock_dividend_events, stock_news, stock_officers, stock_prices, stock_profile, stock_split_events, tables,
+    stock_dividend_events, stock_earning_call_transcripts, stock_news, stock_officers, stock_prices,
+    stock_profile, stock_split_events, tables,
 )
 from test.client_stub import bare_client
 
@@ -106,6 +107,19 @@ class TestPriceRouting(unittest.TestCase):
                 f"INSERT INTO officers_{market} VALUES (?, 'Lee', ?, NULL, NULL, ?, 0, NULL, '2026-12-22')", roles)
             self.connection.execute(f"COPY officers_{market} TO ? (FORMAT PARQUET)", [str(officers_path)])
             self.sources[f"{self.urls.base_url}/resolve/main/data/{market}/stock_officers.parquet"] = officers_path
+            calls_path = path.with_name("stock_earning_call_transcripts.parquet")
+            self.connection.execute(
+                f"CREATE TABLE calls_{market} (symbol VARCHAR, fiscal_year INTEGER, fiscal_quarter INTEGER, "
+                "report_date VARCHAR, transcripts_id INTEGER, "
+                "transcripts STRUCT(paragraph_number INTEGER, speaker VARCHAR, content VARCHAR)[])")
+            call_symbols = ["0700.HK", "1299.HK"] if market == "HK" else ["AAPL", "1234.HK"]
+            self.connection.executemany(
+                f"INSERT INTO calls_{market} VALUES (?, 2027, 2, '2026-11-19', 77, "
+                "[{'paragraph_number': 1, 'speaker': 'Analyst', 'content': 'Outlook?'}, "
+                f"{{'paragraph_number': 2, 'speaker': 'CEO', 'content': '{market}'}}])",
+                [(symbol,) for symbol in call_symbols])
+            self.connection.execute(f"COPY calls_{market} TO ? (FORMAT PARQUET)", [str(calls_path)])
+            self.sources[f"{self.urls.base_url}/resolve/main/data/{market}/{stock_earning_call_transcripts}.parquet"] = calls_path
         self.client.query = Mock(side_effect=self.local_query)
         for target in ("get_duckdb_client", "Treasure", "CompanyMeta"):
             replacement = patch(f"defeatbeta_api.data.ticker.{target}")
@@ -141,7 +155,7 @@ class TestPriceRouting(unittest.TestCase):
 
     def test_hk_rejects_tables_that_are_not_published(self):
         for table in tables:
-            if table not in {stock_dividend_events, stock_news, stock_officers, stock_prices,
+            if table not in {stock_dividend_events, stock_earning_call_transcripts, stock_news, stock_officers, stock_prices,
                              stock_profile, stock_split_events}:
                 with self.subTest(table=table):
                     with self.assertRaisesRegex(ValueError, "Unsupported.*HK|HK.*supported"):
@@ -199,6 +213,42 @@ class TestPriceRouting(unittest.TestCase):
         for call in query.call_args_list:
             self.assertIn("/data/US/", call.args[0])
             self.assertNotIn("/data/HK/", call.args[0])
+
+    def test_transcript_metadata_and_body_use_the_same_market(self):
+        feeds = Tickers(["0700.hk", "AAPL", "1234.HK"]).earning_call_transcripts()
+        self.client.query.assert_not_called()
+        for symbol, market in (("0700.HK", "HK"), ("AAPL", "US")):
+            feed = feeds[symbol]
+            listing = feed.get_transcripts_list()
+            self.assertIs(listing, feed.get_transcripts_list())
+            self.assertEqual(listing.to_dict("records"), [{
+                "symbol": symbol, "fiscal_year": 2027, "fiscal_quarter": 2, "report_date": "2026-11-19",
+            }])
+            body = feed.get_transcript(2027, 2)
+            self.assertEqual(list(body.itertuples(index=False, name=None)),
+                             [(1, "Analyst", "Outlook?"), (2, "CEO", market)])
+        self.assertTrue(feeds["1234.HK"].get_transcripts_list().empty)
+        with self.assertRaisesRegex(ValueError, "No transcript found"):
+            feeds["1234.HK"].get_transcript(2027, 2)
+
+    def test_mcp_transcripts_preserve_qa_and_missing_calls(self):
+        tool = self.load_mcp_tool("transcripts")
+        listing = tool.get_stock_earning_call_transcripts_list("1299.hk")
+        self.assertEqual(listing["symbol"], "1299.HK")
+        self.assertEqual(listing["transcripts"], [
+            {"fiscal_year": 2027, "fiscal_quarter": 2, "report_date": "2026-11-19"}])
+        body = tool.get_stock_earning_call_transcript("1299.hk", 2027, 2)
+        self.assertEqual(body["paragraphs"], [
+            {"paragraph_number": 1, "speaker": "Analyst", "content": "Outlook?"},
+            {"paragraph_number": 2, "speaker": "CEO", "content": "HK"},
+        ])
+        self.assertEqual(tool.get_stock_earning_call_transcripts_list("1234.HK")["rows_returned"], 0)
+        self.assertEqual(tool.get_stock_earning_call_transcript("1299.HK", 2027, 1)["paragraphs"], [])
+        with self.assertRaisesRegex(ValueError, "No transcript found"):
+            tool.get_stock_earning_call_transcript("AAPL", 2027, 1)
+        self.client.query.side_effect = ValueError("Invalid dataset")
+        with self.assertRaisesRegex(ValueError, "Invalid dataset"):
+            tool.get_stock_earning_call_transcript("1299.HK", 2027, 2)
 
     def test_officers_keep_distinct_titles_in_mixed_markets(self):
         rows = Tickers(["0700.hk", "AAPL", "1234.HK"]).officers()

@@ -137,6 +137,28 @@ ticker.officers()
 
 
 ## 4. Accessing Earnings Call Transcripts
+
+Hong Kong symbols use `data/HK/stock_earning_call_transcripts.parquet` with
+the same columns as US calls. The report date is the call date in Hong Kong
+time. Use the reported fiscal year, which can differ from the calendar year.
+For half-year results, H1 maps to fiscal quarter 2 and H2 to fiscal quarter 4.
+These entries cover the entire half. Historical coverage grows as new calls
+become available. Missing calls and single-paragraph previews are omitted.
+
+```python
+from defeatbeta_api.data.ticker import Ticker
+
+calls = Ticker("1299.HK").earning_call_transcripts()
+periods = calls.get_transcripts_list()
+if not periods.empty:
+    latest = periods.iloc[-1]
+    paragraphs = calls.get_transcript(int(latest.fiscal_year), int(latest.fiscal_quarter))
+    print(paragraphs[["paragraph_number", "speaker", "content"]].head())
+```
+
+For MCP, use `get_stock_earning_call_transcripts_list` to find available
+periods and `get_stock_earning_call_transcript` to read a call in speaker order.
+
 ### 5.1 Fetching transcripts list
 ```python
 transcripts = ticker.earning_call_transcripts()

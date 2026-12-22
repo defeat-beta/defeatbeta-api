@@ -9,11 +9,13 @@ from defeatbeta_api.client.hf_session import MetadataSession
 from defeatbeta_api.client.shared_resources import DATASET_SPECS, network_identity
 
 from defeatbeta_api.utils.const import (
-    stock_dividend_events, stock_news, stock_officers, stock_prices, stock_profile, stock_split_events, tables,
+    stock_dividend_events, stock_earning_call_transcripts, stock_news, stock_officers,
+    stock_prices, stock_profile, stock_split_events, tables,
 )
 
 HK_TABLES = frozenset({
-    stock_dividend_events, stock_news, stock_officers, stock_prices, stock_profile, stock_split_events,
+    stock_dividend_events, stock_earning_call_transcripts, stock_news, stock_officers,
+    stock_prices, stock_profile, stock_split_events,
 })
 
 

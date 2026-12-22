@@ -48,6 +48,25 @@ class ServerV2IntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual("AAPL", news_payload["symbol"])
         self.assertLessEqual(news_payload["rows_returned"], 1)
 
+    async def test_hong_kong_transcript_list_and_body(self):
+        async with Client(mcp) as client:
+            result = await client.call_tool("get_stock_earning_call_transcripts_list", {"symbol": "0700.hk"})
+            listing = self.parse_json_result(result)
+            self.assertEqual("0700.HK", listing["symbol"])
+            self.assertGreater(listing["rows_returned"], 0)
+            period = listing["transcripts"][-1]
+            result = await client.call_tool("get_stock_earning_call_transcript", {
+                "symbol": listing["symbol"],
+                "fiscal_year": period["fiscal_year"],
+                "fiscal_quarter": period["fiscal_quarter"],
+            })
+        body = self.parse_json_result(result)
+        self.assertEqual(listing["symbol"], body["symbol"])
+        paragraphs = body["paragraphs"]
+        self.assertGreater(len(paragraphs), 1)
+        self.assertEqual(list(range(1, len(paragraphs) + 1)), [p["paragraph_number"] for p in paragraphs])
+        self.assertTrue(all("speaker" in p and p["content"].strip() for p in paragraphs))
+
     async def test_hong_kong_officer_roster(self):
         async with Client(mcp) as client:
             result = await client.call_tool("get_stock_officers", {"symbol": "0700.hk"})
