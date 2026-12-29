@@ -20,8 +20,7 @@
 
 ## 1. Stock Info
 
-See [market coverage](Market_Coverage.md) for supported methods, ticker
-formats and market-specific fields.
+See [market coverage](Market_Coverage.md) for available files, sources and ticker formats.
 
 ```python
 from defeatbeta_api.data.ticker import Ticker

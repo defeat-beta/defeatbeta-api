@@ -12,6 +12,8 @@
 
 An open-source alternative to Yahoo Finance's market data APIs with higher reliability.
 
+**[View data coverage and sources by market](doc/api/Market_Coverage.md)**
+
 See the [example guide](doc/README.md) for detailed usage instructions, and try it out directly in an interactive environment using
 [![JupyterLab](https://img.shields.io/badge/JupyterLab-blue?logo=jupyter&logoColor=white)](https://mybinder.org/v2/gh/defeat-beta/defeatbeta-api/main?urlpath=lab/tree/notebooks/06_tutorial_dcf.ipynb).
 

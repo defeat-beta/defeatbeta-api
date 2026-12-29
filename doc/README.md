@@ -13,8 +13,6 @@
 
 # Main Usage Index
 
-Start with [Market coverage](api/Market_Coverage.md) to check which methods support a listing, how to format its symbol and how to interpret local dates and currencies.
-
 ---
 ## 📊 Stock Evaluation Dimensions
 
@@ -23,7 +21,7 @@ Start with [Market coverage](api/Market_Coverage.md) to check which methods supp
 > 
 > [Information](api/Info_Examples.md) includes `profile`, `sec filing`, `officers`, `earnings call transcripts`, `financial news` etc.
 > 
-> [Finance](api/Finance_Examples.md) includes `price`, `statement`, `earning calendar`, `splits`, `dividends`, `revenue breakdown` (all SEC filing tables: by segment, geography, product, etc.) etc.
+> [Finance](api/Finance_Examples.md) covers prices, financial statements, earnings calendars, splits, dividends and revenue breakdowns by segment, geography or product.
 > 
 > [Profitability](api/Profitability_Examples.md) includes `gross margin`, `operating margin`, `net margin`, `ebitda margin`, `fcf margin` etc.
 > 

@@ -3,86 +3,83 @@
 **Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
 
 - [Market coverage](#market-coverage)
-  - [Query multiple markets](#query-multiple-markets)
-  - [United States (US)](#united-states-us)
-  - [Hong Kong (HK)](#hong-kong-hk)
+  - [Files and sources](#files-and-sources)
+  - [Market notes](#market-notes)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
 # Market coverage
 
-Use the same `Ticker` and `Tickers` methods across supported markets. The symbol
-selects the listing. A check mark means the API supports the market for that
-query. Individual listings can still have missing records or shorter histories.
-A dash means the query is unsupported for that market.
+## Files and sources
 
-| Data | Python interface | US | HK |
-| --- | --- | :---: | :---: |
-| Instrument catalog | `CompanyMeta(market=...)` | ✓ | ✓ |
-| [Daily prices](Finance_Examples.md#0-stock-price) | `price()` | ✓ | ✓ |
-| [Dividends](Finance_Examples.md#4-stock-dividends) | `dividends()` | ✓ | ✓ |
-| [Stock splits](Finance_Examples.md#3-stock-splits) | `splits()` | ✓ | ✓ |
-| [Company profile](Info_Examples.md#1-stock-info) | `info()` | ✓ | ✓ |
-| [Officers](Info_Examples.md#3-stock-officers) | `officers()` | ✓ | ✓ |
-| [News](Info_Examples.md#5-accessing-financial-news) | `news()` | ✓ | ✓ |
-| [Earnings calls](Info_Examples.md#4-accessing-earnings-call-transcripts) | `earning_call_transcripts()` | ✓ | ✓ |
-| [Earnings calendar](Finance_Examples.md#2-stock-calendar) | `calendar()` | ✓ | ✓ |
-| [Financial statements](Finance_Examples.md#1-stock-statement) | e.g. `quarterly_income_statement()` | ✓ | — |
-| [Revenue breakdown](Finance_Examples.md#6-accessing-revenue-breakdown) | e.g. `quarterly_revenue_by_breakdown()` | ✓ | — |
-| [SEC filings](Info_Examples.md#2-sec-filing) | `sec_filing()` | ✓ | — |
-| [Trailing EPS](Value_Examples.md#1-stock-ttm-eps) | `ttm_eps()` | ✓ | — |
-| Shares outstanding | `shares()` | ✓ | — |
-| [Industry comparisons](Value_Examples.md) | e.g. `industry_ttm_pe()` | ✓ | — |
+Each row is a file in the [published dataset][dataset]. A link opens the source
+page for that market. **—** means no file is published in that market directory.
+Stock-specific links use Apple (`AAPL`) and Tencent (`0700.HK`) as examples.
 
-## Query multiple markets
+| File | [United States · US][us] | [Hong Kong · HK][hk] |
+| --- | --- | --- |
+| `company_tickers.json` | [SEC EDGAR][sec-tickers] + [Yahoo Finance][us-financials] | [HKEX securities lists][hk-list] + [Yahoo Finance][hk-financials] |
+| `stock_prices.parquet` | [Yahoo Finance][us-history] | [Yahoo Finance][hk-history] |
+| `stock_dividend_events.parquet` | [Yahoo Finance][us-history] | [Yahoo Finance][hk-history] |
+| `stock_split_events.parquet` | [Yahoo Finance][us-history] | [Yahoo Finance][hk-history] |
+| `stock_profile.parquet` | [Yahoo Finance][us-profile] | [Yahoo Finance][hk-profile] |
+| `stock_officers.parquet` | [Yahoo Finance][us-profile] | [Yahoo Finance][hk-profile] |
+| `stock_news.parquet` | [Yahoo Finance][us-news] | [Yahoo Finance][hk-news] + [Yahoo Finance HK][hk-local-news] |
+| `stock_earning_calendar.parquet` | [Nasdaq earnings calendar][nasdaq] | [HKEXnews announcements][hkexnews] |
+| `stock_earning_call_transcripts.parquet` | [Yahoo Finance][us-calls] | [Yahoo Finance][hk-calls] |
+| `stock_statement.parquet` | Yahoo Finance · [Income][us-financials] · [Balance sheet][us-balance] · [Cash flow][us-cash] | — |
+| `stock_revenue_breakdown.parquet` | [Stock Analysis][breakdown] | — |
+| `stock_tailing_eps.parquet` | YCharts · [Quarterly EPS][eps] · [TTM EPS][ttm] | — |
+| `stock_shares_outstanding.parquet` | [YCharts][shares] | — |
+| `stock_sec_filing.parquet` | [SEC EDGAR filings][filings] | — |
+| `exchange_rate.parquet` | [Yahoo Finance USD pairs][fx] | — |
+| `daily_treasury_yield.parquet` | [U.S. Treasury yield curve][treasury] | — |
 
-```python
-from defeatbeta_api.data.company_meta import CompanyMeta
-from defeatbeta_api.data.tickers import Tickers
+Check [spec.json][spec] for each file's last update, keyed by market and filename
+(e.g. `HK/stock_prices.parquet`). Coverage and history vary by listing. Check
+`report_date` for the latest observation for a specific symbol.
 
-print(CompanyMeta(market="HK").get_company_info("0700.HK"))
+## Market notes
 
-stocks = Tickers(["AAPL", "0700.HK"])
-prices = stocks.price()
-print(prices.groupby("symbol")["report_date"].max())
-```
+- **Catalogs.** The US catalog uses SEC tickers and CIKs, plus selected ETFs.
+  HK uses HKEX codes and ISINs. Keep leading zeros and the `.HK` suffix.
+  Yahoo Finance supplies the reporting currency (`financial_currency`) for both.
+- **Prices and currencies.** Prices and dividends use the listing's quote
+  currency, which can differ from its reporting currency. HK trading dates use
+  Hong Kong time. Yahoo's daily history can have gaps. The US exchange rate file
+  includes non-US currencies such as HKD.
+- **Earnings calendar.** US records use Nasdaq time labels and the last day
+  of the reported fiscal month. HK results announcements give the local release
+  time (`HH:MM`). Board meeting notices give provisional dates marked
+  `time-not-supplied`. Meetings can be rescheduled or cancelled.
+- **Earnings calls.** HK half-year calls use fiscal quarters 2 and 4 for H1
+  and H2 respectively. Only full transcripts are included.
 
-The latest trading date can differ by symbol. The dataset update time reflects
-the latest change across all files. Use each symbol's own `report_date` to check
-freshness. Price and corporate action files can retain listings that have left
-the current catalog. A dual-listed issuer's symbols have separate histories.
-
-## United States (US)
-
-- Use the listed symbol, such as `AAPL`. `CompanyMeta()` defaults to the US
-  catalog and returns `cik` where available.
-- Prices are in USD. The company's financial reporting currency can differ.
-- The earnings calendar uses Nasdaq time labels and converts the reported
-  fiscal month to its last calendar day.
-
-## Hong Kong (HK)
-
-- **Symbols.** Keep the leading zeros and `.HK` suffix, as in `0700.HK`.
-  `CompanyMeta(market="HK")` returns `isin`. The company's country in
-  `info()` can differ from its listing market.
-- **Prices and events.** Trading dates, dividends and splits use Hong Kong
-  time. Dividend amounts use the listing's quote currency. Yahoo Finance may
-  provide intraday quotes without daily history, especially for new listings.
-  Gaps remain unfilled. Some opening or closing prices fall outside Yahoo's
-  reported daily range. The API preserves those values at the published precision.
-- **Officers.** For HKD listings, `pay`, `exercised` and `unexercised` are
-  monetary amounts in whole Hong Kong dollars.
-- **Earnings calendar.** `name` is the HKEX short name. Actual releases use
-  the local announcement date and time (`HH:MM`). Upcoming results meetings
-  use `time-not-supplied` and can be rescheduled or cancelled. The period end
-  can refer to an interim or annual period.
-- **Earnings calls.** The call date uses Hong Kong time. For half-year calls,
-  fiscal quarters 2 and 4 represent the entire first and second half respectively.
-  Coverage grows as Yahoo publishes full calls. Single-paragraph previews are omitted.
-- **Analytics.** HK financial ratios and cross-market beta are unsupported.
-  Industry comparisons use US peers. Batch comparisons skip HK symbols and
-  single-symbol industry methods raise `ValueError` for HK listings.
-
-See the [dataset guide](https://huggingface.co/datasets/defeatbeta/yahoo-finance-data)
-for sources, file paths and schemas, and the [changelog](../../CHANGELOG.rst)
-for availability by release.
+[dataset]: https://huggingface.co/datasets/defeatbeta/yahoo-finance-data
+[us]: https://huggingface.co/datasets/defeatbeta/yahoo-finance-data/tree/main/data/US
+[hk]: https://huggingface.co/datasets/defeatbeta/yahoo-finance-data/tree/main/data/HK
+[spec]: https://huggingface.co/datasets/defeatbeta/yahoo-finance-data/blob/main/spec.json
+[sec-tickers]: https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data
+[hk-list]: https://www.hkex.com.hk/Services/Trading/Securities/Securities-Lists?sc_lang=en
+[us-financials]: https://finance.yahoo.com/quote/AAPL/financials/
+[hk-financials]: https://finance.yahoo.com/quote/0700.HK/financials/
+[us-history]: https://finance.yahoo.com/quote/AAPL/history/
+[hk-history]: https://finance.yahoo.com/quote/0700.HK/history/
+[us-profile]: https://finance.yahoo.com/quote/AAPL/profile/
+[hk-profile]: https://finance.yahoo.com/quote/0700.HK/profile/
+[us-news]: https://finance.yahoo.com/quote/AAPL/news/
+[hk-news]: https://finance.yahoo.com/quote/0700.HK/news/
+[hk-local-news]: https://hk.finance.yahoo.com/quote/0700.HK/news/
+[nasdaq]: https://www.nasdaq.com/market-activity/earnings
+[hkexnews]: https://www1.hkexnews.hk/search/titlesearch.xhtml?lang=en
+[us-calls]: https://finance.yahoo.com/quote/AAPL/earnings-calls/
+[hk-calls]: https://finance.yahoo.com/quote/0700.HK/earnings-calls/
+[us-balance]: https://finance.yahoo.com/quote/AAPL/balance-sheet/
+[us-cash]: https://finance.yahoo.com/quote/AAPL/cash-flow/
+[breakdown]: https://stockanalysis.com/stocks/aapl/financials/metrics/
+[eps]: https://ycharts.com/companies/AAPL/eps
+[ttm]: https://ycharts.com/companies/AAPL/eps_ttm
+[shares]: https://ycharts.com/companies/AAPL/shares_outstanding
+[filings]: https://www.sec.gov/edgar/browse/?CIK=320193&owner=exclude
+[fx]: https://finance.yahoo.com/quote/HKD%3DX/history/
+[treasury]: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve
