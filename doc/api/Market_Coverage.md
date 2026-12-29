@@ -1,3 +1,14 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [Market coverage](#market-coverage)
+  - [Query multiple markets](#query-multiple-markets)
+  - [United States (US)](#united-states-us)
+  - [Hong Kong (HK)](#hong-kong-hk)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
 # Market coverage
 
 Use the same `Ticker` and `Tickers` methods across supported markets. The symbol
