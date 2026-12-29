@@ -1,6 +1,6 @@
 from .util import create_ticker
 
-_VALID_PERIOD_TYPES = {"quarterly", "trailing"}
+_VALID_PERIOD_TYPES = {"annual", "semiannual", "quarterly", "trailing"}
 
 
 def _is_missing(value):
@@ -29,8 +29,10 @@ def get_revenue_breakdown(symbol: str, period_type: str):
     format; group by `breakdown` to separate them.
 
     Args:
-        symbol (str): Stock ticker symbol (e.g. "PLTR", "AMD", "TSLA").
+        symbol (str): Stock ticker symbol (e.g. "PLTR", "0700.HK").
         period_type (str): Required. One of:
+            - "annual":     values for a fiscal year
+            - "semiannual": values for a standalone half-year
             - "quarterly":  values for a single fiscal quarter
             - "trailing":   values for the trailing twelve months ending on report_date
 
@@ -52,6 +54,9 @@ def get_revenue_breakdown(symbol: str, period_type: str):
         }
 
     Notes:
+        - Availability varies by listing and period. A missing period returns no rows.
+        - Keep segment and geography tables separate. A slash in breakdown_name
+          marks a child table. Exclude totals when adding its components.
         - To form a wide table for one breakdown, group `data` by `breakdown`,
           then pivot rows on `series_name` with `report_date` as the index.
         - `value` is raw — for CURRENCY breakdowns it is in the unit of `currency`
@@ -67,10 +72,11 @@ def get_revenue_breakdown(symbol: str, period_type: str):
 
     ticker = create_ticker(symbol)
 
-    if period_type == "quarterly":
-        df = ticker.quarterly_revenue_by_breakdown()
-    else:
-        df = ticker.trailing_revenue_by_breakdown()
+    if (symbol.endswith(".HK") or period_type in {"annual", "semiannual"}) and not hasattr(
+        ticker, "annual_revenue_by_breakdown"
+    ):
+        raise RuntimeError("Update defeatbeta-api for HK, annual and semiannual revenue breakdowns.")
+    df = getattr(ticker, f"{period_type}_revenue_by_breakdown")()
 
     if df is None or df.empty:
         return {

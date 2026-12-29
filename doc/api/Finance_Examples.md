@@ -872,9 +872,9 @@ ticker.beta("5y", benchmark="IWM")
 ## 6. Accessing Revenue breakdown
 
 Returns revenue / KPI breakdown tables in unified long format.
-Each row is one `(symbol, breakdown, report_date, series_name)` observation.
-
-Use the quarterly endpoint for single-quarter values and the trailing endpoint for trailing-twelve-month values.
+Each row is one `(symbol, breakdown, period_type, report_date, series_name)` observation.
+The same methods work on `Ticker` and `Tickers`. Availability varies by listing.
+Half-year values stay separate from single quarters. Missing periods return no rows.
 
 **Column descriptions:**
 
@@ -883,7 +883,7 @@ Use the quarterly endpoint for single-quarter values and the trailing endpoint f
 | `symbol` | Stock ticker |
 | `breakdown` | Stable slug identifying the breakdown table, such as `revenue-by-segment` |
 | `breakdown_name` | Human-readable breakdown name |
-| `period_type` | `quarterly` or `trailing` |
+| `period_type` | `annual`, `semiannual`, `quarterly` or `trailing` (TTM) |
 | `report_date` | Period end date |
 | `series_name` | Line item within the breakdown; pivot this field to columns |
 | `value` | Raw numeric value |
@@ -891,6 +891,8 @@ Use the quarterly endpoint for single-quarter values and the trailing endpoint f
 | `currency` | ISO currency code when `value_type` is `CURRENCY`; otherwise usually missing |
 
 ```python
+ticker.annual_revenue_by_breakdown()
+ticker.semiannual_revenue_by_breakdown()
 ticker.quarterly_revenue_by_breakdown()
 ticker.trailing_revenue_by_breakdown()
 ```
@@ -910,7 +912,7 @@ ticker.trailing_revenue_by_breakdown()
 The long-format DataFrame maps to a set of tables structured as:
 **`period_type` -> `breakdown` -> `series_name`**
 
-1. **Choose `period_type`**: call `quarterly_revenue_by_breakdown()` for single-quarter values or `trailing_revenue_by_breakdown()` for trailing-twelve-month values
+1. **Choose a period** using one of the four methods above. The source can report different totals by segment and geography. Keep child tables such as `Revenue / Total VAS Revenue` separate from the parent and exclude total rows when summing components.
 2. **Split by `breakdown`**: each unique slug is a distinct breakdown table, such as revenue by segment, geography, product, or customer type
 3. **Pivot `series_name`**: within one breakdown, pivot `series_name` into columns and use `report_date` as the time index
 4. **Check `value_type` and `currency`**: currency values and count values may appear in the same company dataset, so do not assume every breakdown is USD revenue

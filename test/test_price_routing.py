@@ -21,7 +21,7 @@ from defeatbeta_api.data.ticker import Ticker
 from defeatbeta_api.data.tickers import Tickers
 from defeatbeta_api.utils.const import (
     stock_dividend_events, stock_earning_calendar, stock_earning_call_transcripts, stock_news, stock_officers, stock_prices,
-    stock_profile, stock_shares_outstanding, stock_split_events, stock_tailing_eps, tables,
+    stock_profile, stock_revenue_breakdown, stock_shares_outstanding, stock_split_events, stock_tailing_eps, tables,
 )
 from test.client_stub import bare_client
 
@@ -194,8 +194,8 @@ class TestPriceRouting(unittest.TestCase):
     def test_hk_rejects_tables_that_are_not_published(self):
         for table in tables:
             if table not in {stock_dividend_events, stock_earning_calendar, stock_earning_call_transcripts,
-                             stock_news, stock_officers, stock_prices, stock_profile, stock_shares_outstanding,
-                             stock_split_events, stock_tailing_eps}:
+                             stock_news, stock_officers, stock_prices, stock_profile, stock_revenue_breakdown,
+                             stock_shares_outstanding, stock_split_events, stock_tailing_eps}:
                 with self.subTest(table=table):
                     with self.assertRaisesRegex(ValueError, "Unsupported.*HK|HK.*supported"):
                         self.urls.get_url_path(table, market="HK")
@@ -251,6 +251,49 @@ class TestPriceRouting(unittest.TestCase):
         for call in query.call_args_list:
             self.assertIn("/data/US/", call.args[0])
             self.assertNotIn("/data/HK/", call.args[0])
+
+    def add_breakdown_files(self):
+        for market, symbol, currency in (("US", "AAPL", "USD"), ("HK", "0700.HK", "CNY")):
+            path = self.sources[self.urls.get_url_path(stock_prices, market)].with_name(
+                "stock_revenue_breakdown.parquet")
+            periods = ["quarterly", "trailing"]
+            if market == "HK":
+                periods += ["annual", "semiannual"]
+            rows = [(symbol, period, 100 + i) for i, period in enumerate(periods)]
+            if market == "US":
+                rows.append(("1234.HK", "quarterly", 99))
+            self.connection.execute(
+                f"CREATE TABLE breakdown_{market} (symbol VARCHAR, period_type VARCHAR, value BIGINT)")
+            self.connection.executemany(f"INSERT INTO breakdown_{market} VALUES (?, ?, ?)", rows)
+            self.connection.execute(
+                f"COPY (SELECT *, '2025-12-31' AS report_date, 'revenue-by-segment' AS breakdown, "
+                f"'Revenue by Segment' AS breakdown_name, 'Games' AS series_name, 'CURRENCY' AS value_type, "
+                f"'{currency}' AS currency FROM breakdown_{market}) TO ? (FORMAT PARQUET)", [str(path)])
+            self.sources[self.urls.get_url_path(stock_revenue_breakdown, market)] = path
+
+    def test_breakdowns_route_each_symbol_and_keep_periods_separate(self):
+        self.add_breakdown_files()
+        batch = Tickers(["0700.hk", "AAPL", "1234.HK"])
+        for i, period in enumerate(("quarterly", "trailing", "annual", "semiannual")):
+            with self.subTest(period=period):
+                data = getattr(batch, f"{period}_revenue_by_breakdown")()
+                expected = ["0700.HK", "AAPL"] if i < 2 else ["0700.HK"]
+                self.assertEqual(data["symbol"].tolist(), expected)
+                self.assertEqual(data["currency"].tolist(), ["CNY", "USD"][:len(expected)])
+                self.assertEqual(set(data["value"]), {100 + i})
+                self.assertEqual(set(data["period_type"]), {period})
+        self.assertTrue(Ticker("1234.HK").quarterly_revenue_by_breakdown().empty)
+
+    def test_breakdown_tool_uses_source_currency_and_empty_periods(self):
+        self.add_breakdown_files()
+        tool = self.load_mcp_tool("breakdown")
+        for i, period in enumerate(("quarterly", "trailing", "annual", "semiannual")):
+            response = tool.get_revenue_breakdown("0700.hk", period)
+            self.assertEqual(response["symbol"], "0700.HK")
+            self.assertEqual(response["breakdowns"][0]["currency"], "CNY")
+            self.assertEqual(response["data"][0]["value"], 100 + i)
+        self.assertEqual(tool.get_revenue_breakdown("1234.HK", "quarterly")["rows_returned"], 0)
+        self.assertEqual(tool.get_revenue_breakdown("AAPL", "trailing")["breakdowns"][0]["currency"], "USD")
 
     def test_shares_use_local_listing_and_preserve_us_dates(self):
         rows = Tickers(["0700.hk", "AAPL", "1299.HK"]).shares()

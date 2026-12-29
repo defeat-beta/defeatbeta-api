@@ -262,6 +262,14 @@ class Tickers:
         combined into a single DataFrame."""
         return self._run_parallel_concat("ttm_net_income_common_stockholders")
 
+    def annual_revenue_by_breakdown(self) -> pd.DataFrame:
+        """Annual revenue breakdowns in long format, where available."""
+        return self._run_parallel_concat("annual_revenue_by_breakdown")
+
+    def semiannual_revenue_by_breakdown(self) -> pd.DataFrame:
+        """Standalone half-year revenue breakdowns in long format, where available."""
+        return self._run_parallel_concat("semiannual_revenue_by_breakdown")
+
     def quarterly_revenue_by_breakdown(self) -> pd.DataFrame:
         """Quarterly revenue / KPI breakdowns for all tickers, combined into a single DataFrame."""
         return self._run_parallel_concat("quarterly_revenue_by_breakdown")

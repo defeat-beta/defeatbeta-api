@@ -314,6 +314,14 @@ class Ticker:
             self.log_level,
         )
 
+    def annual_revenue_by_breakdown(self) -> pd.DataFrame:
+        """Annual revenue breakdowns in long format, where available."""
+        return self._revenue_by_breakdown('annual')
+
+    def semiannual_revenue_by_breakdown(self) -> pd.DataFrame:
+        """Standalone half-year revenue breakdowns in long format, where available."""
+        return self._revenue_by_breakdown('semiannual')
+
     def quarterly_revenue_by_breakdown(self) -> pd.DataFrame:
         """
         Quarterly revenue / KPI breakdowns disclosed by the company, in long format.
@@ -345,7 +353,7 @@ class Ticker:
             symbol         — stock ticker
             breakdown      — slug identifying the breakdown table (e.g. "revenue-by-segment")
             breakdown_name — human-readable name (e.g. "Revenue by Segment")
-            period_type    — "quarterly" or "trailing"
+            period_type    — "annual", "semiannual", "quarterly" or "trailing"
             report_date    — period end date (string, YYYY-MM-DD)
             series_name    — dimension member within the breakdown (pivot to columns)
             value          — numeric value for the (report_date, series_name) cell
@@ -355,7 +363,7 @@ class Ticker:
         To produce a wide table for one breakdown, pivot on
         index=report_date, columns=series_name, values=value.
         """
-        url = self.huggingface_client.get_url_path(stock_revenue_breakdown)
+        url = get_symbol_url_path(self.huggingface_client, stock_revenue_breakdown, self.ticker)
         sql = load_sql(
             "select_revenue_breakdown_by_symbol",
             ticker=self.ticker,

@@ -161,7 +161,7 @@ class TestMcpBreakdown(unittest.TestCase):
 
     def test_invalid_period_type_raises_value_error(self):
         with self.assertRaises(ValueError):
-            get_revenue_breakdown("AMD", "annual")
+            get_revenue_breakdown("AMD", "monthly")
 
 
 if __name__ == "__main__":

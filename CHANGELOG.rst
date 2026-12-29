@@ -3,6 +3,7 @@ Change Log
 
 0.0.64
 -------
+- feat: route revenue breakdowns by listing in ``Ticker``, ``Tickers`` and MCP ``get_revenue_breakdown``. Add annual and semiannual queries alongside quarterly and trailing periods [`#220 <https://github.com/defeat-beta/defeatbeta-api/issues/220>`_]
 - feat: support historical Hong Kong shares outstanding in ``Ticker.shares()`` and mixed-market ``Tickers.shares()``. Add MCP ``get_stock_shares_outstanding`` for both markets. HK records use total common shares at fiscal period end [`#221 <https://github.com/defeat-beta/defeatbeta-api/issues/221>`_]
 - feat: support Hong Kong diluted period and trailing EPS in ``Ticker.ttm_eps()``, mixed-market ``Tickers.ttm_eps()`` and MCP ``get_stock_eps_and_ttm_eps``. Preserve missing trailing values and reporting currency [`#221 <https://github.com/defeat-beta/defeatbeta-api/issues/221>`_]
 - feat: support Hong Kong results announcements and scheduled results in ``Ticker.calendar()`` and mixed-market ``Tickers.calendar()``. Add MCP ``get_stock_earning_calendar`` for both markets [`#219 <https://github.com/defeat-beta/defeatbeta-api/issues/219>`_]

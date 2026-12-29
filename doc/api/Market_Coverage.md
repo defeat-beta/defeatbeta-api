@@ -28,7 +28,7 @@ Stock-specific links use Apple (`AAPL`) and Tencent (`0700.HK`) as examples.
 | `stock_earning_calendar.parquet` | [Nasdaq earnings calendar][nasdaq] | [HKEXnews announcements][hkexnews] |
 | `stock_earning_call_transcripts.parquet` | [Yahoo Finance][us-calls] | [Yahoo Finance][hk-calls] |
 | `stock_statement.parquet` | Yahoo Finance · [Income][us-financials] · [Balance sheet][us-balance] · [Cash flow][us-cash] | — |
-| `stock_revenue_breakdown.parquet` | [Stock Analysis][breakdown] | — |
+| `stock_revenue_breakdown.parquet` | [Stock Analysis][breakdown] | [Stock Analysis][hk-breakdown] |
 | `stock_tailing_eps.parquet` | YCharts · [Quarterly EPS][eps] · [TTM EPS][ttm] | [Stock Analysis][hk-eps] |
 | `stock_shares_outstanding.parquet` | [YCharts][shares] | [Stock Analysis][hk-shares] |
 | `stock_sec_filing.parquet` | [SEC EDGAR filings][filings] | — |
@@ -54,6 +54,10 @@ Check [spec.json][spec] for each file's last update, keyed by market and filenam
   `time-not-supplied`. Meetings can be rescheduled or cancelled.
 - **Earnings calls.** HK half-year calls use fiscal quarters 2 and 4 for H1
   and H2 respectively. Only full transcripts are included.
+- **Revenue breakdowns.** HK includes annual, half-year, quarterly and trailing
+  revenue where available. Amounts use the source table's currency, which may
+  differ from the catalog. Segment and geographic totals can differ. Keep
+  child tables separate from their parent when summing components.
 - **EPS.** HK diluted EPS uses the issuer's reporting currency and retains
   the source's split adjustments. Trailing EPS sums four consecutive quarters
   or two consecutive half-years. Incomplete windows remain null.
@@ -82,6 +86,7 @@ Check [spec.json][spec] for each file's last update, keyed by market and filenam
 [us-balance]: https://finance.yahoo.com/quote/AAPL/balance-sheet/
 [us-cash]: https://finance.yahoo.com/quote/AAPL/cash-flow/
 [breakdown]: https://stockanalysis.com/stocks/aapl/financials/metrics/
+[hk-breakdown]: https://stockanalysis.com/quote/hkg/0700/financials/metrics/
 [eps]: https://ycharts.com/companies/AAPL/eps
 [ttm]: https://ycharts.com/companies/AAPL/eps_ttm
 [shares]: https://ycharts.com/companies/AAPL/shares_outstanding
