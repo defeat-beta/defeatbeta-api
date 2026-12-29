@@ -13,6 +13,7 @@
 
 # Main Usage Index
 
+Start with [Market coverage](api/Market_Coverage.md) to check which methods support a listing, how to format its symbol and how to interpret local dates and currencies.
 
 ---
 ## 📊 Stock Evaluation Dimensions

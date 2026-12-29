@@ -8,11 +8,11 @@ def get_stock_price(symbol: str, start_date: str = None, end_date: str = None):
     Retrieve historical stock price data for the specified symbol and optional date range.
 
     Args:
-        symbol: Stock ticker symbol, e.g., "TSLA", "AAPL" (case-insensitive).
+        symbol: US or Hong Kong ticker, e.g., "AAPL" or "0700.HK". Keep leading zeros.
         start_date: Optional start date in YYYY-MM-DD format (e.g., "2015-12-30").
                     If None, data starts from the earliest available date.
         end_date: Optional end date in YYYY-MM-DD format (e.g., "2025-12-24").
-                  If None, data goes up to the most recent trading day.
+                  If None, data goes up to the latest available bar for this symbol.
 
     Returns:
         A dictionary with:
@@ -35,11 +35,9 @@ def get_stock_price(symbol: str, start_date: str = None, end_date: str = None):
         - Or call with a narrower start_date/end_date to stay under the limit
 
     Note:
-        Unless explicitly stated otherwise, this tool operates on data that is
-        current up to the latest data update date returned by
-        `get_latest_data_update_date`. Use that date as the authoritative
-        reference point ("today") when interpreting date ranges or relative
-        time expressions.
+        Check date_range for the actual coverage. The dataset update time can
+        be later than the last available bar. Yahoo daily history can have gaps.
+        Some HK opening or closing prices fall outside the reported low–high range.
     """
     symbol = symbol.upper()
     ticker = create_ticker(symbol)

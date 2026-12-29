@@ -6,6 +6,7 @@ from mcp.types import Icon
 
 from .tools.util import get_http_proxy
 from .tools.officers import get_stock_officers
+from .tools.calendar import get_stock_earning_calendar
 from .tools.profile import get_stock_profile
 from .tools.sec_filing import get_stock_sec_filings
 from .tools.meta import get_latest_data_update_date
@@ -77,6 +78,7 @@ mcp.tool()(get_daily_treasury_yield)
 mcp.tool()(get_stock_profile)
 mcp.tool()(get_stock_price)
 mcp.tool()(get_stock_officers)
+mcp.tool()(get_stock_earning_calendar)
 mcp.tool()(get_stock_sec_filings)
 
 # Earnings

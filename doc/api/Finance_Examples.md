@@ -52,6 +52,9 @@ ticker.price()
 [3721 rows x 7 columns]
 ```
 
+Check the latest `report_date` for each symbol. The current session's daily bar
+is skipped before the close. See [market coverage](Market_Coverage.md) for
+symbol formats, trading dates and data limitations.
 
 ## 1. Stock Statement
 
@@ -737,22 +740,23 @@ ticker.annual_cash_flow().df()
 ```
 
 ## 2. Stock Calendar
+
+`report_date` is the announcement date. `fiscal_quarter_ending` is the end
+of the period covered by the announcement and can be null. A company can
+announce multiple periods on the same day. See [market coverage](Market_Coverage.md)
+for the meaning of `time` and how scheduled releases are handled.
+
 ```python
-ticker.calendar()
+ticker.calendar().sort_values("report_date").head(3)
 ```
 ```text
->>> ticker.calendar()
-  symbol report_date          name fiscal_quarter_ending
-0   TSLA  2023-01-25  Tesla, Inc.             2022-12-31
-1   TSLA  2023-04-19  Tesla, Inc.             2023-03-31
-2   TSLA  2023-07-19  Tesla, Inc.             2023-06-30
-3   TSLA  2023-10-18  Tesla, Inc.             2023-09-30
-4   TSLA  2024-01-24  Tesla, Inc.             2023-12-31
-5   TSLA  2024-04-23  Tesla, Inc.             2024-03-31
-6   TSLA  2024-07-23  Tesla, Inc.             2024-06-30
-7   TSLA  2024-10-23  Tesla, Inc.             2024-09-30
-8   TSLA  2025-01-29  Tesla, Inc.             2024-12-31
+  symbol report_date               time          name fiscal_quarter_ending
+0   TSLA  2023-01-25  time-not-supplied  Tesla, Inc.             2022-12-31
+1   TSLA  2023-04-19  time-not-supplied  Tesla, Inc.             2023-03-31
+2   TSLA  2023-07-19  time-not-supplied  Tesla, Inc.             2023-06-30
 ```
+
+The corresponding MCP tool is `get_stock_earning_calendar`.
 
 ## 3. Stock Splits
 ```python

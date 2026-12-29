@@ -20,7 +20,13 @@
 
 ## 1. Stock Info
 
+See [market coverage](Market_Coverage.md) for supported methods, ticker
+formats and market-specific fields.
+
 ```python
+from defeatbeta_api.data.ticker import Ticker
+
+ticker = Ticker("TSLA")
 ticker.info()
 ```
 ```text
@@ -29,22 +35,10 @@ ticker.info()
 0   TSLA  1 Tesla Road  Austin  United States  512 516 8177  78725  Auto Manufacturers  Consumer Cyclical  Tesla, Inc. designs, develops, manufactures, l...               125665  https://www.tesla.com  2025-04-12
 ```
 
-For Hong Kong listings, keep the leading zeros and the `.HK` suffix.
-`Ticker.info()` reads `data/HK/stock_profile.parquet` and returns an empty
-DataFrame if the listing has no profile. Company country, sector, industry,
-contact details and business summary use the same fields as US profiles.
-Check missing employee counts with `pandas.isna`. MCP `get_stock_profile`
-returns JSON null for missing fields and an empty object for a missing profile.
-
-```python
-from defeatbeta_api.data.tickers import Tickers
-
-profiles = Tickers(["0700.HK", "1299.HK", "AAPL"]).info()
-print(profiles[["symbol", "country", "industry", "full_time_employees"]])
-```
-
-Industry metrics use US peers only. Batch industry calculations skip Hong
-Kong listings, and individual Hong Kong industry calculations raise `ValueError`.
+`info()` returns an empty DataFrame if the listing has no profile.
+Check missing employee counts with `pandas.isna`. The MCP tool
+`get_stock_profile` returns JSON null for missing fields and an empty
+object for a missing profile.
 
 ## 2. SEC Filing
 **Description:** Contains SEC (U.S. Securities and Exchange Commission) filing records for publicly traded companies. Supported form types include:
@@ -97,25 +91,12 @@ ticker.sec_filing()
 
 ## 3. Stock Officers
 
-Use the same methods for US and Hong Kong listings. Keep leading zeros in
-Hong Kong tickers. The MCP tool `get_stock_officers` accepts the same symbols.
-
-```python
-from defeatbeta_api.data.ticker import Ticker
-from defeatbeta_api.data.tickers import Tickers
-
-officers = Ticker("0700.HK").officers()
-print(officers[["name", "title", "pay", "report_date"]])
-combined = Tickers(["AAPL", "9988.HK", "1299.HK"]).officers()
-```
-
 The roster includes people listed by Yahoo Finance and may omit some board
-members. A name can appear under several titles. For HKD listings, `pay`,
-`exercised` and `unexercised` are monetary values in whole Hong Kong dollars
-as shown in the [Yahoo executive profile](https://au.finance.yahoo.com/quote/0700.HK/profile/).
-The option fields measure monetary value. Missing values remain null and
-explicit zeros stay zero. `report_date` records the collection date. The
-compensation period can be earlier or differ between issuers.
+members. A name can appear under several titles. Option fields contain
+monetary values. Missing amounts remain null and explicit zeros stay zero.
+`report_date` records the collection date. The compensation period can be
+earlier or differ between issuers. The corresponding MCP tool is
+`get_stock_officers`.
 
 ```python
 ticker.officers()
@@ -138,23 +119,8 @@ ticker.officers()
 
 ## 4. Accessing Earnings Call Transcripts
 
-Hong Kong symbols use `data/HK/stock_earning_call_transcripts.parquet` with
-the same columns as US calls. The report date is the call date in Hong Kong
-time. Use the reported fiscal year, which can differ from the calendar year.
-For half-year results, H1 maps to fiscal quarter 2 and H2 to fiscal quarter 4.
-These entries cover the entire half. Historical coverage grows as new calls
-become available. Missing calls and single-paragraph previews are omitted.
-
-```python
-from defeatbeta_api.data.ticker import Ticker
-
-calls = Ticker("1299.HK").earning_call_transcripts()
-periods = calls.get_transcripts_list()
-if not periods.empty:
-    latest = periods.iloc[-1]
-    paragraphs = calls.get_transcript(int(latest.fiscal_year), int(latest.fiscal_quarter))
-    print(paragraphs[["paragraph_number", "speaker", "content"]].head())
-```
+Use the reported fiscal year, which can differ from the calendar year.
+List the available periods before requesting a transcript.
 
 For MCP, use `get_stock_earning_call_transcripts_list` to find available
 periods and `get_stock_earning_call_transcript` to read a call in speaker order.
@@ -249,18 +215,14 @@ Earnings Call Transcripts FY2024 Q4 (Reported on 2025-01-29)
 ## 5. Accessing Financial News
 ### 5.1 List All News Articles
 
-Symbols ending in `.HK` read `data/HK/stock_news.parquet`. US symbols read
-`data/US/stock_news.parquet`. Keep the leading zeros in Hong Kong symbols.
-
 ```python
-from defeatbeta_api.data.ticker import Ticker
 from defeatbeta_api.data.tickers import Tickers
 
-news = Ticker("0700.HK").news()
+news = ticker.news()
 articles = news.get_news_list()
 print(articles[["symbol", "report_date", "title"]].tail())
 
-for symbol, feed in Tickers(["AAPL", "0700.HK"]).news().items():
+for symbol, feed in Tickers(["AAPL", "TSLA"]).news().items():
     print(symbol, len(feed.get_news_list()))
 ```
 
@@ -288,6 +250,6 @@ if not articles.empty:
 ```
 
 The MCP tool `get_stock_news` accepts the same symbols. For example,
-`{"symbol": "0700.HK", "max_rows": 3}` requests up to three recent articles
+`{"symbol": "TSLA", "max_rows": 3}` requests up to three recent articles
 with their paragraphs. Use `start_date` and `end_date` for inclusive date
 filters. For per-symbol records, `related_symbols` contains the queried symbol.

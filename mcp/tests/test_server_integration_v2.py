@@ -48,6 +48,17 @@ class ServerV2IntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual("AAPL", news_payload["symbol"])
         self.assertLessEqual(news_payload["rows_returned"], 1)
 
+    async def test_hong_kong_earning_calendar(self):
+        async with Client(mcp) as client:
+            result = await client.call_tool("get_stock_earning_calendar", {"symbol": "0700.hk"})
+        calendar = self.parse_json_result(result)
+        self.assertEqual("0700.HK", calendar["symbol"])
+        self.assertEqual(len(calendar["events"]), calendar["rows_returned"])
+        self.assertIn({
+            "name": "TENCENT", "report_date": "2026-11-18", "time": "16:30",
+            "fiscal_quarter_ending": "2026-09-30",
+        }, calendar["events"])
+
     async def test_hong_kong_transcript_list_and_body(self):
         async with Client(mcp) as client:
             result = await client.call_tool("get_stock_earning_call_transcripts_list", {"symbol": "0700.hk"})

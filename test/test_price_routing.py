@@ -20,7 +20,7 @@ from defeatbeta_api.client.hugging_face_client import HuggingFaceClient
 from defeatbeta_api.data.ticker import Ticker
 from defeatbeta_api.data.tickers import Tickers
 from defeatbeta_api.utils.const import (
-    stock_dividend_events, stock_earning_call_transcripts, stock_news, stock_officers, stock_prices,
+    stock_dividend_events, stock_earning_calendar, stock_earning_call_transcripts, stock_news, stock_officers, stock_prices,
     stock_profile, stock_split_events, tables,
 )
 from test.client_stub import bare_client
@@ -56,6 +56,21 @@ class TestPriceRouting(unittest.TestCase):
                 "TO ? (FORMAT PARQUET)", [str(path)])
             url = f"{self.urls.base_url}/resolve/main/data/{market}/stock_prices.parquet"
             self.sources[url] = path
+            calendar_path = path.with_name("stock_earning_calendar.parquet")
+            calendar_rows = [
+                ("0700.HK", "2026-11-18", "16:30", "TENCENT", "2026-09-30"),
+                ("0700.HK", "2027-03-17", "time-not-supplied", "TENCENT", "2026-12-31"),
+                ("1299.HK", "2026-08-20", "06:01", "AIA", None),
+            ] if market == "HK" else [
+                ("AAPL", "2026-01-29", "time-after-hours", "Apple Inc.", "2025-12-31"),
+                ("1234.HK", "2026-01-01", "time-not-supplied", "US only", None),
+            ]
+            self.connection.execute(
+                f'CREATE TABLE calendar_{market} (symbol VARCHAR, report_date VARCHAR, "time" VARCHAR, '
+                'name VARCHAR, fiscal_quarter_ending VARCHAR)')
+            self.connection.executemany(f"INSERT INTO calendar_{market} VALUES (?, ?, ?, ?, ?)", calendar_rows)
+            self.connection.execute(f"COPY calendar_{market} TO ? (FORMAT PARQUET)", [str(calendar_path)])
+            self.sources[f"{self.urls.base_url}/resolve/main/data/{market}/{calendar_path.name}"] = calendar_path
             splits_path = path.with_name("stock_split_events.parquet")
             split = ("0700.HK", "2014-05-15", "5:1") if market == "HK" else ("AAPL", "2020-08-31", "4:1")
             self.connection.execute(
@@ -155,8 +170,8 @@ class TestPriceRouting(unittest.TestCase):
 
     def test_hk_rejects_tables_that_are_not_published(self):
         for table in tables:
-            if table not in {stock_dividend_events, stock_earning_call_transcripts, stock_news, stock_officers, stock_prices,
-                             stock_profile, stock_split_events}:
+            if table not in {stock_dividend_events, stock_earning_calendar, stock_earning_call_transcripts,
+                             stock_news, stock_officers, stock_prices, stock_profile, stock_split_events}:
                 with self.subTest(table=table):
                     with self.assertRaisesRegex(ValueError, "Unsupported.*HK|HK.*supported"):
                         self.urls.get_url_path(table, market="HK")
@@ -208,11 +223,30 @@ class TestPriceRouting(unittest.TestCase):
         ticker = Ticker("0700.HK")
         with patch.object(self.client, "query", return_value=pd.DataFrame()) as query:
             ticker.ttm_eps()
-            ticker.calendar()
-        self.assertEqual(query.call_count, 2)
+        self.assertEqual(query.call_count, 1)
         for call in query.call_args_list:
             self.assertIn("/data/US/", call.args[0])
             self.assertNotIn("/data/HK/", call.args[0])
+
+    def test_calendar_preserves_local_times_and_distinct_periods(self):
+        rows = Tickers(["0700.hk", "AAPL"]).calendar()
+        self.assertEqual(list(rows["symbol"]), ["0700.HK", "0700.HK", "AAPL"])
+        self.assertEqual(list(rows["time"]), ["16:30", "time-not-supplied", "time-after-hours"])
+        self.assertEqual(str(rows.iloc[1]["report_date"])[:10], "2027-03-17")
+        self.assertEqual(str(rows.iloc[1]["fiscal_quarter_ending"])[:10], "2026-12-31")
+        self.assertTrue(Ticker("1234.HK").calendar().empty)
+
+    def test_calendar_tool_handles_missing_times_and_periods(self):
+        tool = self.load_mcp_tool("calendar")
+        output = tool.get_stock_earning_calendar("0700.hk")
+        self.assertEqual(output["symbol"], "0700.HK")
+        self.assertEqual(output["rows_returned"], 2)
+        self.assertEqual(output["events"][1], {
+            "name": "TENCENT", "report_date": "2027-03-17", "time": "time-not-supplied",
+            "fiscal_quarter_ending": "2026-12-31",
+        })
+        self.assertIsNone(tool.get_stock_earning_calendar("1299.HK")["events"][0]["fiscal_quarter_ending"])
+        self.assertEqual(tool.get_stock_earning_calendar("1234.HK")["events"], [])
 
     def test_transcript_metadata_and_body_use_the_same_market(self):
         feeds = Tickers(["0700.hk", "AAPL", "1234.HK"]).earning_call_transcripts()

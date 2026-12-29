@@ -76,6 +76,7 @@ class Ticker:
         return self._query_data(stock_officers)
 
     def calendar(self) -> pd.DataFrame:
+        """Earnings announcements. HK dates and disclosed release times use Hong Kong time."""
         return self._query_data(stock_earning_calendar)
 
     def splits(self) -> pd.DataFrame:

@@ -181,7 +181,7 @@ class Tickers:
         return self._run_parallel_concat("dividends")
 
     def calendar(self) -> pd.DataFrame:
-        """Earnings calendar for all tickers, combined into a single DataFrame."""
+        """Earnings announcements for US and Hong Kong tickers in a single DataFrame."""
         return self._run_parallel_concat("calendar")
 
     def shares(self) -> pd.DataFrame:
