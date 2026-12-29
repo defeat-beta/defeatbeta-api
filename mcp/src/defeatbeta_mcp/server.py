@@ -26,6 +26,7 @@ from .tools.margin import get_stock_quarterly_gross_margin, get_stock_annual_gro
 from .tools.eps import get_stock_eps_and_ttm_eps
 from .tools.pe import get_stock_ttm_pe, get_industry_ttm_pe
 from .tools.cap import get_stock_market_capitalization
+from .tools.shares import get_stock_shares_outstanding
 from .tools.ps import get_stock_ps_ratio, get_industry_ps_ratio
 from .tools.pb import get_stock_pb_ratio, get_industry_pb_ratio
 from .tools.peg import get_stock_peg_ratio
@@ -77,6 +78,7 @@ mcp.tool()(get_daily_treasury_yield)
 # Stock core data
 mcp.tool()(get_stock_profile)
 mcp.tool()(get_stock_price)
+mcp.tool()(get_stock_shares_outstanding)
 mcp.tool()(get_stock_officers)
 mcp.tool()(get_stock_earning_calendar)
 mcp.tool()(get_stock_sec_filings)

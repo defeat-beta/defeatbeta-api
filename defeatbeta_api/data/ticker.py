@@ -86,6 +86,7 @@ class Ticker:
         return self._query_data(stock_dividend_events)
 
     def ttm_eps(self) -> pd.DataFrame:
+        """Period and trailing EPS. HK periods are quarters or halves in reporting currency."""
         return self._query_data(stock_tailing_eps)
 
     def price(self) -> pd.DataFrame:
@@ -201,6 +202,7 @@ class Ticker:
         return df
 
     def shares(self) -> pd.DataFrame:
+        """Shares outstanding. HK counts are issuer-wide common shares at fiscal period end."""
         return self._query_data(stock_shares_outstanding)
 
     def quarterly_income_statement(self) -> Statement:
@@ -222,6 +224,8 @@ class Ticker:
         return self._statement(cash_flow, annual)
 
     def ttm_pe(self) -> pd.DataFrame:
+        if self.ticker.endswith(".HK"):
+            raise ValueError("HK P/E is unsupported because price and EPS can use different currencies.")
         price_df = self.price()
 
         eps_df = self.ttm_eps()
@@ -397,6 +401,8 @@ class Ticker:
         return self._quarterly_eps_yoy_growth('tailing_eps', 'ttm_eps', 'prev_year_ttm_eps')
 
     def market_capitalization(self) -> pd.DataFrame:
+        if self.ticker.endswith(".HK"):
+            raise ValueError("HK market cap is unsupported because share classes can trade at different prices.")
         price_df = self.price()
 
         shares_df = self.shares()

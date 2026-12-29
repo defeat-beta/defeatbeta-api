@@ -29,8 +29,8 @@ Stock-specific links use Apple (`AAPL`) and Tencent (`0700.HK`) as examples.
 | `stock_earning_call_transcripts.parquet` | [Yahoo Finance][us-calls] | [Yahoo Finance][hk-calls] |
 | `stock_statement.parquet` | Yahoo Finance · [Income][us-financials] · [Balance sheet][us-balance] · [Cash flow][us-cash] | — |
 | `stock_revenue_breakdown.parquet` | [Stock Analysis][breakdown] | — |
-| `stock_tailing_eps.parquet` | YCharts · [Quarterly EPS][eps] · [TTM EPS][ttm] | — |
-| `stock_shares_outstanding.parquet` | [YCharts][shares] | — |
+| `stock_tailing_eps.parquet` | YCharts · [Quarterly EPS][eps] · [TTM EPS][ttm] | [Stock Analysis][hk-eps] |
+| `stock_shares_outstanding.parquet` | [YCharts][shares] | [Stock Analysis][hk-shares] |
 | `stock_sec_filing.parquet` | [SEC EDGAR filings][filings] | — |
 | `exchange_rate.parquet` | [Yahoo Finance USD pairs][fx] | — |
 | `daily_treasury_yield.parquet` | [U.S. Treasury yield curve][treasury] | — |
@@ -54,6 +54,11 @@ Check [spec.json][spec] for each file's last update, keyed by market and filenam
   `time-not-supplied`. Meetings can be rescheduled or cancelled.
 - **Earnings calls.** HK half-year calls use fiscal quarters 2 and 4 for H1
   and H2 respectively. Only full transcripts are included.
+- **EPS.** HK diluted EPS uses the issuer's reporting currency and retains
+  the source's split adjustments. Trailing EPS sums four consecutive quarters
+  or two consecutive half-years. Incomplete windows remain null.
+- **Shares outstanding.** HK counts cover all common share classes at fiscal
+  period end. US records can also include observations between period ends.
 
 [dataset]: https://huggingface.co/datasets/defeatbeta/yahoo-finance-data
 [us]: https://huggingface.co/datasets/defeatbeta/yahoo-finance-data/tree/main/data/US
@@ -80,6 +85,8 @@ Check [spec.json][spec] for each file's last update, keyed by market and filenam
 [eps]: https://ycharts.com/companies/AAPL/eps
 [ttm]: https://ycharts.com/companies/AAPL/eps_ttm
 [shares]: https://ycharts.com/companies/AAPL/shares_outstanding
+[hk-eps]: https://stockanalysis.com/quote/hkg/0700/financials/income-statement/?p=quarterly
+[hk-shares]: https://stockanalysis.com/quote/hkg/0700/financials/balance-sheet/?p=quarterly
 [filings]: https://www.sec.gov/edgar/browse/?CIK=320193&owner=exclude
 [fx]: https://finance.yahoo.com/quote/HKD%3DX/history/
 [treasury]: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve

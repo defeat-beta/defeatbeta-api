@@ -3,6 +3,8 @@ Change Log
 
 0.0.64
 -------
+- feat: support historical Hong Kong shares outstanding in ``Ticker.shares()`` and mixed-market ``Tickers.shares()``. Add MCP ``get_stock_shares_outstanding`` for both markets. HK records use total common shares at fiscal period end [`#221 <https://github.com/defeat-beta/defeatbeta-api/issues/221>`_]
+- feat: support Hong Kong diluted period and trailing EPS in ``Ticker.ttm_eps()``, mixed-market ``Tickers.ttm_eps()`` and MCP ``get_stock_eps_and_ttm_eps``. Preserve missing trailing values and reporting currency [`#221 <https://github.com/defeat-beta/defeatbeta-api/issues/221>`_]
 - feat: support Hong Kong results announcements and scheduled results in ``Ticker.calendar()`` and mixed-market ``Tickers.calendar()``. Add MCP ``get_stock_earning_calendar`` for both markets [`#219 <https://github.com/defeat-beta/defeatbeta-api/issues/219>`_]
 - feat: support Hong Kong earnings calls in ``Ticker.earning_call_transcripts()``, mixed-market ``Tickers.earning_call_transcripts()`` and MCP. Preserve the reported fiscal year and index H1 and H2 under quarters 2 and 4 [`#214 <https://github.com/defeat-beta/defeatbeta-api/issues/214>`_]
 - feat: support Hong Kong officer rosters in ``Ticker.officers()``, mixed-market ``Tickers.officers()`` and MCP ``get_stock_officers``. Preserve distinct roles and distinguish missing compensation from zero [`#217 <https://github.com/defeat-beta/defeatbeta-api/issues/217>`_]

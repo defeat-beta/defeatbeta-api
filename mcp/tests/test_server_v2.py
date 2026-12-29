@@ -57,7 +57,7 @@ class ServerV2Tests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual("2026-07-28", client.protocol_version)
 
         tool_names = {tool.name for tool in result.tools}
-        self.assertEqual(69, len(tool_names))
+        self.assertEqual(70, len(tool_names))
         for tool in result.tools:
             self.assertEqual("object", tool.input_schema["type"])
         self.assertTrue(
@@ -65,6 +65,7 @@ class ServerV2Tests(unittest.IsolatedAsyncioTestCase):
                 "get_latest_data_update_date",
                 "get_stock_price",
                 "get_stock_earning_calendar",
+                "get_stock_shares_outstanding",
                 "get_stock_news",
                 "get_stock_quarterly_income_statement",
                 "get_stock_dcf_analysis",
@@ -87,7 +88,7 @@ class ServerV2Tests(unittest.IsolatedAsyncioTestCase):
 
             self.assertEqual("2026-07-28", client.protocol_version)
 
-        self.assertEqual(69, len(result.tools))
+        self.assertEqual(70, len(result.tools))
         self.assertIn("get_stock_earning_calendar", {tool.name for tool in result.tools})
 
 

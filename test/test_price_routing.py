@@ -21,7 +21,7 @@ from defeatbeta_api.data.ticker import Ticker
 from defeatbeta_api.data.tickers import Tickers
 from defeatbeta_api.utils.const import (
     stock_dividend_events, stock_earning_calendar, stock_earning_call_transcripts, stock_news, stock_officers, stock_prices,
-    stock_profile, stock_split_events, tables,
+    stock_profile, stock_shares_outstanding, stock_split_events, stock_tailing_eps, tables,
 )
 from test.client_stub import bare_client
 
@@ -56,6 +56,29 @@ class TestPriceRouting(unittest.TestCase):
                 "TO ? (FORMAT PARQUET)", [str(path)])
             url = f"{self.urls.base_url}/resolve/main/data/{market}/stock_prices.parquet"
             self.sources[url] = path
+            shares_path = path.with_name("stock_shares_outstanding.parquet")
+            shares_rows = [
+                ("0700.HK", "2026-09-30", 9011000000),
+                ("9988.HK", "2026-03-31", 18580374280),
+                ("1299.HK", "2026-06-30", 10303140172),
+            ] if market == "HK" else [("AAPL", "2026-04-17", 14687356000), ("1234.HK", "2026-03-31", 100)]
+            self.connection.execute(
+                f"CREATE TABLE shares_{market} (symbol VARCHAR, report_date VARCHAR, shares_outstanding BIGINT)")
+            self.connection.executemany(f"INSERT INTO shares_{market} VALUES (?, ?, ?)", shares_rows)
+            self.connection.execute(f"COPY shares_{market} TO ? (FORMAT PARQUET)", [str(shares_path)])
+            self.sources[f"{self.urls.base_url}/resolve/main/data/{market}/stock_shares_outstanding.parquet"] = shares_path
+            eps_path = path.with_name("stock_tailing_eps.parquet")
+            eps_rows = [
+                ("1299.HK", "2025-12-31", 0.3529, None),
+                ("1299.HK", "2026-06-30", 0.4113, 0.7642),
+                ("0700.HK", "2026-09-30", 6.9465, 25.5816),
+            ] if market == "HK" else [("AAPL", "2026-06-30", 1, 4), ("1234.HK", "2026-06-30", 2, 8)]
+            self.connection.execute(
+                f"CREATE TABLE eps_{market} (symbol VARCHAR, report_date VARCHAR, "
+                "eps DECIMAL(16,4), tailing_eps DECIMAL(16,4), update_time VARCHAR)")
+            self.connection.executemany(f"INSERT INTO eps_{market} VALUES (?, ?, ?, ?, '2026-12-29')", eps_rows)
+            self.connection.execute(f"COPY eps_{market} TO ? (FORMAT PARQUET)", [str(eps_path)])
+            self.sources[f"{self.urls.base_url}/resolve/main/data/{market}/stock_tailing_eps.parquet"] = eps_path
             calendar_path = path.with_name("stock_earning_calendar.parquet")
             calendar_rows = [
                 ("0700.HK", "2026-11-18", "16:30", "TENCENT", "2026-09-30"),
@@ -171,7 +194,8 @@ class TestPriceRouting(unittest.TestCase):
     def test_hk_rejects_tables_that_are_not_published(self):
         for table in tables:
             if table not in {stock_dividend_events, stock_earning_calendar, stock_earning_call_transcripts,
-                             stock_news, stock_officers, stock_prices, stock_profile, stock_split_events}:
+                             stock_news, stock_officers, stock_prices, stock_profile, stock_shares_outstanding,
+                             stock_split_events, stock_tailing_eps}:
                 with self.subTest(table=table):
                     with self.assertRaisesRegex(ValueError, "Unsupported.*HK|HK.*supported"):
                         self.urls.get_url_path(table, market="HK")
@@ -222,11 +246,53 @@ class TestPriceRouting(unittest.TestCase):
     def test_other_table_queries_keep_their_existing_us_paths(self):
         ticker = Ticker("0700.HK")
         with patch.object(self.client, "query", return_value=pd.DataFrame()) as query:
-            ticker.ttm_eps()
+            ticker.sec_filing()
         self.assertEqual(query.call_count, 1)
         for call in query.call_args_list:
             self.assertIn("/data/US/", call.args[0])
             self.assertNotIn("/data/HK/", call.args[0])
+
+    def test_shares_use_local_listing_and_preserve_us_dates(self):
+        rows = Tickers(["0700.hk", "AAPL", "1299.HK"]).shares()
+        self.assertEqual(list(rows["symbol"]), ["0700.HK", "AAPL", "1299.HK"])
+        self.assertEqual(list(rows["shares_outstanding"]), [9011000000, 14687356000, 10303140172])
+        self.assertEqual(str(rows.iloc[1]["report_date"])[:10], "2026-04-17")
+        self.assertTrue(Ticker("1234.HK").shares().empty)
+        with self.assertRaisesRegex(ValueError, "HK market cap"):
+            Ticker("0700.HK").market_capitalization()
+
+    def test_shares_tool_returns_whole_shares(self):
+        tool = self.load_mcp_tool("shares")
+        output = tool.get_stock_shares_outstanding("9988.hk")
+        self.assertEqual(output["symbol"], "9988.HK")
+        self.assertEqual(output["data"], [{"report_date": "2026-03-31", "shares_outstanding": 18580374280}])
+        self.assertIsInstance(output["data"][0]["shares_outstanding"], int)
+        self.assertEqual(tool.get_stock_shares_outstanding("1234.HK")["rows_returned"], 0)
+        self.assertEqual(tool.get_stock_shares_outstanding("AAPL")["data"][0]["shares_outstanding"], 14687356000)
+
+    def test_eps_periods_and_market_isolation(self):
+        rows = Tickers(["1299.hk", "AAPL"]).ttm_eps()
+        self.assertEqual(list(rows["symbol"]), ["1299.HK", "1299.HK", "AAPL"])
+        self.assertTrue(pd.isna(rows.iloc[0]["tailing_eps"]))
+        self.assertEqual(list(rows["tailing_eps"].iloc[1:]), [0.7642, 4])
+        self.assertTrue(Ticker("1234.HK").ttm_eps().empty)
+        with self.assertRaisesRegex(ValueError, "HK P/E"):
+            Ticker("0700.HK").ttm_pe()
+
+    def test_eps_tool_uses_reporting_currency_and_null(self):
+        tool = self.load_mcp_tool("eps")
+        with patch.object(tool, "CompanyMeta") as meta:
+            self.assertEqual(tool.get_stock_eps_and_ttm_eps("AAPL")["currency"], "USD")
+            meta.assert_not_called()
+            meta.return_value.get_company_info.return_value = {"financial_currency": "CNY"}
+            result = tool.get_stock_eps_and_ttm_eps("0700.hk")
+            self.assertEqual(meta.call_args.kwargs["market"], "HK")
+            self.assertEqual(result["currency"], "CNY")
+            self.assertEqual(result["data"][0]["ttm_diluted_eps"], 25.5816)
+            meta.return_value.get_company_info.return_value = None
+            result = tool.get_stock_eps_and_ttm_eps("1299.HK")
+            self.assertIsNone(result["currency"])
+            self.assertIsNone(result["data"][0]["ttm_diluted_eps"])
 
     def test_calendar_preserves_local_times_and_distinct_periods(self):
         rows = Tickers(["0700.hk", "AAPL"]).calendar()
