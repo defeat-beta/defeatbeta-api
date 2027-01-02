@@ -2,13 +2,13 @@ WITH raw_data AS (
     SELECT
         symbol,
         report_date,
-        MAX(CASE WHEN item_name = 'net_income_common_stockholders' THEN item_value END) AS net_income,
+        MAX(CASE WHEN item_name = 'net_income_available_to_common_stockholders' THEN item_value END) AS net_income,
         MAX(CASE WHEN item_name = 'total_assets' THEN item_value END) AS total_assets
     FROM
         '{stock_statement}'
     WHERE
         symbol in ({symbols})
-        AND item_name IN ('net_income_common_stockholders', 'total_assets')
+        AND item_name IN ('net_income_available_to_common_stockholders', 'total_assets')
         AND period_type = 'quarterly'
         AND report_date != 'TTM'
         AND finance_type IN ('income_statement', 'balance_sheet')
@@ -33,7 +33,7 @@ ttm_window AS (
             ORDER BY CAST(report_date AS DATE)
             ROWS BETWEEN 3 PRECEDING AND CURRENT ROW
         ) AS ttm_net_income,
-        COUNT(*) OVER (
+        COUNT(DISTINCT continuous_id) OVER (
             PARTITION BY symbol
             ORDER BY CAST(report_date AS DATE)
             ROWS BETWEEN 3 PRECEDING AND CURRENT ROW

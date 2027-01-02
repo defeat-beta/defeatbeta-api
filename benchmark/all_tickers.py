@@ -427,7 +427,7 @@ def main(argv=None):
     compare_parser.add_argument("--plan", required=True)
     compare_parser.add_argument("--candidate", required=True, help="Directory holding the shards' progress")
     compare_parser.add_argument("--output", required=True)
-    compare_parser.add_argument("--baseline", default="release-0.0.62")
+    compare_parser.add_argument("--baseline", default="release-0.0.63")
     compare_parser.add_argument("--processes", type=int, default=4)
     compare_parser.add_argument("--ticker-timeout", type=float, default=600)
     args = parser.parse_args(argv)

@@ -3,6 +3,7 @@ Change Log
 
 0.0.64
 -------
+- Switch US statements and dependent metrics to ``stock_statement_v2.parquet`` with general, bank, insurance and investment company templates. Layouts and labels refresh from the dataset. The original file remains frozen for 0.0.63 and earlier. Item names, signs and history can differ [`#224 <https://github.com/defeat-beta/defeatbeta-api/issues/224>`_]
 - feat: route revenue breakdowns by listing in ``Ticker``, ``Tickers`` and MCP ``get_revenue_breakdown``. Add annual and semiannual queries alongside quarterly and trailing periods [`#220 <https://github.com/defeat-beta/defeatbeta-api/issues/220>`_]
 - feat: support historical Hong Kong shares outstanding in ``Ticker.shares()`` and mixed-market ``Tickers.shares()``. Add MCP ``get_stock_shares_outstanding`` for both markets. HK records use total common shares at fiscal period end [`#221 <https://github.com/defeat-beta/defeatbeta-api/issues/221>`_]
 - feat: support Hong Kong diluted period and trailing EPS in ``Ticker.ttm_eps()``, mixed-market ``Tickers.ttm_eps()`` and MCP ``get_stock_eps_and_ttm_eps``. Preserve missing trailing values and reporting currency [`#221 <https://github.com/defeat-beta/defeatbeta-api/issues/221>`_]

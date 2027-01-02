@@ -1,19 +1,5 @@
 WITH roic_table AS (
- SELECT
-     symbol,
-     report_date,
-     MAX(CASE WHEN item_name = 'ebit' THEN item_value END) AS ebit,
-     MAX(CASE WHEN item_name = 'tax_rate_for_calcs' THEN item_value END) AS tax_rate_for_calcs,
-     MAX(CASE WHEN item_name = 'invested_capital' THEN item_value END) AS invested_capital
- FROM
-     '{url}'
- WHERE
-     symbol = '{ticker}'
-     AND item_name IN ('ebit', 'tax_rate_for_calcs', 'invested_capital')
-     AND report_date != 'TTM'
-     AND period_type = 'quarterly'
-     AND finance_type in ('income_statement', 'balance_sheet')
- GROUP BY symbol, report_date
+{roic_inputs}
 ),
 
 base_data AS (
@@ -33,53 +19,18 @@ base_data AS (
       ebit IS NOT NULL AND tax_rate_for_calcs IS NOT NULL AND invested_capital IS NOT NULL
 ),
 
-base_data_rn AS (
-  SELECT
-      symbol,
-      report_date,
-      ebit,
-      tax_rate_for_calcs,
-      nopat,
-      invested_capital,
-      report_year,
-      report_quarter,
-      continuous_id,
-      ROW_NUMBER() OVER (ORDER BY continuous_id ASC) AS rn_asc
-  FROM
-      base_data
+-- Keep only the most recent continuous run. A duplicate quarter and a
+-- missing quarter must not cancel each other out in a row-number offset.
+quarter_steps AS (
+    SELECT *, LEAD(continuous_id) OVER (ORDER BY report_date) - continuous_id AS step
+    FROM base_data
 ),
-
-grouped_data AS (
-  SELECT
-      *,
-      continuous_id - rn_asc AS group_id
-  FROM
-      base_data_rn
-),
-
 base_data_window AS (
-  SELECT
-      symbol,
-      report_date,
-      ebit,
-      tax_rate_for_calcs,
-      nopat,
-      invested_capital,
-      ROW_NUMBER() OVER (ORDER BY report_date ASC) AS rn
-  FROM
-      grouped_data t1
-      JOIN (
-          SELECT
-              group_id
-          FROM
-              grouped_data
-          ORDER BY
-              continuous_id DESC
-              LIMIT 1
-      ) t2
-  ON t1.group_id = t2.group_id
-  ORDER BY
-      continuous_id ASC
+    SELECT *
+    FROM quarter_steps
+    QUALIFY COUNT(*) FILTER (WHERE step <> 1) OVER (
+        ORDER BY report_date DESC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) = 0
 ),
 
 invested_capital_with_lag AS (
@@ -121,9 +72,9 @@ SELECT
     ROUND(
         CASE
             WHEN nopat < 0 OR avg_invested_capital < 0 THEN
-                -ABS(nopat / avg_invested_capital)
+                -ABS(nopat / NULLIF(avg_invested_capital, 0))
             ELSE
-                nopat / avg_invested_capital
+                nopat / NULLIF(avg_invested_capital, 0)
         END
     , 4) AS roic
 FROM invested_capital_avg

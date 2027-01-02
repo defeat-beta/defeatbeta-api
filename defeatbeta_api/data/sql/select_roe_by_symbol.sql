@@ -2,13 +2,13 @@ WITH roe_table AS (
             SELECT
                 symbol,
                 report_date,
-                MAX(CASE WHEN item_name = 'net_income_common_stockholders' THEN item_value END) AS net_income_common_stockholders,
-                MAX(CASE WHEN item_name = 'stockholders_equity' THEN item_value END) AS stockholders_equity
+                MAX(CASE WHEN item_name = 'net_income_available_to_common_stockholders' THEN item_value END) AS net_income_common_stockholders,
+                MAX(CASE WHEN item_name = 'equity_attributable_to_parent_stockholders' THEN item_value END) AS stockholders_equity
             FROM
                 '{url}'
             WHERE
                 symbol = '{ticker}'
-                AND item_name IN ('net_income_common_stockholders', 'stockholders_equity')
+                AND item_name IN ('net_income_available_to_common_stockholders', 'equity_attributable_to_parent_stockholders')
                 AND report_date != 'TTM'
                 AND period_type = 'quarterly'
                 AND finance_type in ('income_statement', 'balance_sheet')
@@ -30,49 +30,18 @@ base_data AS (
         net_income_common_stockholders IS NOT NULL AND stockholders_equity IS NOT NULL
 ),
 
-base_data_rn AS (
-    SELECT
-        symbol,
-        report_date,
-        net_income_common_stockholders,
-        stockholders_equity,
-        report_year,
-        report_quarter,
-        continuous_id,
-        ROW_NUMBER() OVER (ORDER BY continuous_id ASC) AS rn_asc
-    FROM
-        base_data
+-- Keep only the most recent continuous run. A duplicate quarter and a
+-- missing quarter must not cancel each other out in a row-number offset.
+quarter_steps AS (
+    SELECT *, LEAD(continuous_id) OVER (ORDER BY report_date) - continuous_id AS step
+    FROM base_data
 ),
-
-grouped_data AS (
-    SELECT
-        *,
-        continuous_id - rn_asc AS group_id
-    FROM
-        base_data_rn
-),
-
 base_data_window AS (
-    SELECT
-        symbol,
-        report_date,
-        net_income_common_stockholders,
-        stockholders_equity,
-        ROW_NUMBER() OVER (ORDER BY report_date ASC) AS rn
-    FROM
-        grouped_data t1
-        JOIN (
-            SELECT
-                group_id
-            FROM
-                grouped_data
-            ORDER BY
-                continuous_id DESC
-                LIMIT 1
-        ) t2
-    ON t1.group_id = t2.group_id
-    ORDER BY
-        continuous_id ASC
+    SELECT *
+    FROM quarter_steps
+    QUALIFY COUNT(*) FILTER (WHERE step <> 1) OVER (
+        ORDER BY report_date DESC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) = 0
 ),
 
 equity_with_lag AS (
@@ -106,9 +75,9 @@ select symbol,
         ROUND(
             CASE
                 WHEN net_income_common_stockholders < 0 OR avg_equity < 0 THEN
-                    -ABS(net_income_common_stockholders / avg_equity)
+                    -ABS(net_income_common_stockholders / NULLIF(avg_equity, 0))
                 ELSE
-                    net_income_common_stockholders / avg_equity
+                    net_income_common_stockholders / NULLIF(avg_equity, 0)
             END
         , 4) AS roe
     from equity_avg order by report_date;

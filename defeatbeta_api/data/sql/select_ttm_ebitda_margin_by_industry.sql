@@ -38,7 +38,7 @@ ttm_window AS (
             ORDER BY CAST(report_date AS DATE)
             ROWS BETWEEN 3 PRECEDING AND CURRENT ROW
         ) AS ttm_revenue,
-        COUNT(*) OVER (
+        COUNT(DISTINCT continuous_id) OVER (
             PARTITION BY symbol
             ORDER BY CAST(report_date AS DATE)
             ROWS BETWEEN 3 PRECEDING AND CURRENT ROW

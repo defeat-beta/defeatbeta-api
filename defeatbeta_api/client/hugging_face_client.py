@@ -1,3 +1,6 @@
+import hashlib
+import json
+import logging
 from typing import Dict, Any
 from urllib.parse import urljoin, urlsplit
 
@@ -6,7 +9,7 @@ import time
 from copy import deepcopy
 
 from defeatbeta_api.client.hf_session import MetadataSession
-from defeatbeta_api.client.shared_resources import DATASET_SPECS, network_identity
+from defeatbeta_api.client.shared_resources import DATASET_SPECS, SharedCache, network_identity
 
 from defeatbeta_api.utils.const import (
     stock_dividend_events, stock_earning_calendar, stock_earning_call_transcripts, stock_news, stock_officers,
@@ -19,6 +22,34 @@ HK_TABLES = frozenset({
 })
 
 
+def _validate_templates(bundle):
+    if not isinstance(bundle, dict) or bundle.get("schema_version") != 1:
+        raise ValueError("Unsupported statement template schema")
+    layouts, labels = bundle["templates"], bundle["labels"]
+    if (not isinstance(layouts, dict) or not set("NBIV") <= layouts.keys()
+            or bundle["default"] not in layouts or not isinstance(labels, dict)):
+        raise ValueError("Incomplete statement templates")
+
+    def validate_rows(rows, depth=0):
+        if not isinstance(rows, list) or depth > 32:
+            raise ValueError("Invalid statement hierarchy")
+        for row in rows:
+            if (not isinstance(row, dict) or not isinstance(row.get("display", True), bool)
+                    or not all(isinstance(row[k], str) and row[k] for k in ("key", "title"))):
+                raise ValueError("Invalid statement row")
+            label = labels[row.get("label_key", row["title"])]
+            if not isinstance(label, str) or not label.strip():
+                raise ValueError("Invalid statement label")
+            if "children" in row:
+                validate_rows(row["children"], depth + 1)
+
+    for layout in layouts.values():
+        for kind in ("balance_sheet", "income_statement", "cash_flow"):
+            if not layout[kind]:
+                raise ValueError("Empty statement template")
+            validate_rows(layout[kind])
+
+
 class HuggingFaceClient:
     def __init__(self, max_retries: int = 3, timeout: int = 30, http_proxy: str = None):
         self.base_url = "https://huggingface.co/datasets/defeatbeta/yahoo-finance-data"
@@ -27,7 +58,10 @@ class HuggingFaceClient:
         self.session = MetadataSession(max_retries)
         self.dataset_spec: Dict[str, Any] = {}
 
-    def _make_request(self, url: str) -> Dict[str, Any]:
+        self._template_cache = SharedCache(max_entries=2)
+        self._last_templates = {}
+
+    def _make_request(self, url: str, *, raw=False):
         try:
             proxy_options = (
                 {"proxies": {"http": self.http_proxy, "https": self.http_proxy}}
@@ -41,11 +75,37 @@ class HuggingFaceClient:
                 **proxy_options,
             )
             response.raise_for_status()
-            return response.json()
+            return response.content if raw else response.json()
         except requests.exceptions.JSONDecodeError as e:
             raise RuntimeError(f"Invalid JSON response from {url}: {e}")
         except requests.exceptions.RequestException as e:
             raise RuntimeError(f"Request to {url} failed: {e}")
+
+    def statement_templates(self, market):
+        """Use the manifest already fetched for the statement query."""
+        if market not in {"US", "HK"}:
+            raise ValueError(f"Unsupported statement market: {market!r}")
+        name = f"{market}/stock_statement_templates_v2.json"
+        hashes = self.dataset_spec.get("hashes")
+        digest = hashes.get(name) if isinstance(hashes, dict) else None
+        if not isinstance(digest, str) or len(digest) != 64:
+            return self._last_templates.get(market)
+
+        def download():
+            raw = self._make_request(f"{self.base_url}/resolve/main/data/{name}", raw=True)
+            if hashlib.sha256(raw).hexdigest() != digest:
+                raise ValueError("Statement template hash mismatch")
+            bundle = json.loads(raw)
+            _validate_templates(bundle)
+            return bundle
+
+        try:
+            bundle = self._template_cache.get_or_build((market, digest), download)
+        except (RuntimeError, ValueError, KeyError, TypeError, RecursionError) as exc:
+            logging.getLogger(__name__).warning("Using fallback statement templates: %s", exc)
+            return self._last_templates.get(market)
+        self._last_templates[market] = bundle
+        return bundle
 
     def get_data_update_time(self) -> str:
         url = f"{self.base_url}/resolve/main/spec.json"

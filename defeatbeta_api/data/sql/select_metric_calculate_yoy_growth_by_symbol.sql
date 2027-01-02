@@ -2,13 +2,12 @@ WITH metric_data AS (
     SELECT
         symbol,
         CAST(report_date AS DATE) AS report_date,
-        item_value as {metric_name}
+        {metric_expression} AS {metric_name}
     FROM '{url}'
     WHERE symbol='{ticker}'
         AND finance_type = '{finance_type}'
-        AND item_name='{item_name}'
         AND period_type='{period_type}'
-        {ttm_filter}
+    GROUP BY symbol, report_date
 ),
 yoy AS (
     SELECT

@@ -27,7 +27,9 @@ Stock-specific links use Apple (`AAPL`) and Tencent (`0700.HK`) as examples.
 | `stock_news.parquet` | [Yahoo Finance][us-news] | [Yahoo Finance][hk-news] + [Yahoo Finance HK][hk-local-news] |
 | `stock_earning_calendar.parquet` | [Nasdaq earnings calendar][nasdaq] | [HKEXnews announcements][hkexnews] |
 | `stock_earning_call_transcripts.parquet` | [Yahoo Finance][us-calls] | [Yahoo Finance][hk-calls] |
-| `stock_statement.parquet` | Yahoo Finance · [Income][us-financials] · [Balance sheet][us-balance] · [Cash flow][us-cash] | — |
+| `stock_statement.parquet` | [Yahoo Finance][us-financials] · Frozen for clients ≤ 0.0.63 | — |
+| `stock_statement_templates_v2.json` | [Yahoo Finance][us-financials] · Layouts and English labels | — |
+| `stock_statement_v2.parquet` | Yahoo Finance · [Income][us-financials] · [Balance sheet][us-balance] · [Cash flow][us-cash] | — |
 | `stock_revenue_breakdown.parquet` | [Stock Analysis][breakdown] | [Stock Analysis][hk-breakdown] |
 | `stock_tailing_eps.parquet` | YCharts · [Quarterly EPS][eps] · [TTM EPS][ttm] | [Stock Analysis][hk-eps] |
 | `stock_shares_outstanding.parquet` | [YCharts][shares] | [Stock Analysis][hk-shares] |
@@ -40,6 +42,12 @@ Check [spec.json][spec] for each file's last update, keyed by market and filenam
 `report_date` for the latest observation for a specific symbol.
 
 ## Market notes
+
+- **US statements.** Version 0.0.64 reads V2 for statements and related metrics.
+  The US catalog includes Yahoo's [financial statement][us-financials]
+  template code when available. The two statement files share a schema. Field definitions, signs, values and available
+  periods can differ. Keep their histories separate. See the
+  [statement examples](Finance_Examples.md#1-stock-statement).
 
 - **Catalogs.** The US catalog uses SEC tickers and CIKs, plus selected ETFs.
   HK uses HKEX codes and ISINs. Keep leading zeros and the `.HK` suffix.

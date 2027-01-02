@@ -12,7 +12,6 @@ import pandas as pd
 import psutil
 import pysbd
 import requests
-from pandas import DataFrame
 from tabulate import tabulate
 
 from defeatbeta_api.__version__ import __version__
@@ -103,27 +102,11 @@ def load_item_dictionary() -> Dict[str, str]:
     data = json.loads(text)
     return {key: str(value) for key, value in data.items()}
 
-def income_statement_template_type(df: DataFrame) -> str:
-    if not df.query("item_name == 'non_interest_income'").empty:
-        return "bank"
-    elif not df.query("item_name == 'total_premiums_earned'").empty:
-        return "insurance"
-    else:
-        return "default"
 
-def balance_sheet_template_type(df: DataFrame) -> str:
-    if not df.query("item_name == 'cash_cash_equivalents_and_federal_funds_sold'").empty:
-        return "bank"
-    elif not df.query("item_name == 'current_assets'").empty:
-        return "default"
-    else:
-        return "insurance"
+def statement_template_type(code: str) -> str:
+    """Yahoo V2 defaults to the general layout for missing or unsupported codes."""
+    return {"B": "bank", "I": "insurance", "V": "investment"}.get(code, "default")
 
-def cash_flow_template_type(df: DataFrame) -> str:
-    if not df.query("item_name == 'depreciation_amortization_depletion'").empty:
-        return "default"
-    else:
-        return "insurance"
 
 def load_finance_template(template_name: str, template_type: str) -> Dict[str, FinanceItem]:
     json_data = files("defeatbeta_api.data.template").joinpath(template_name + "_" + template_type + ".json").read_text(encoding="utf-8")
@@ -146,7 +129,10 @@ def parse_all_key_titles(items: List['FinanceItem'],
 
 def parse_finance_item_template(json_data: str) -> Dict[str, FinanceItem]:
     data = json.loads(json_data)
-    template_array = data["FinancialTemplateStore"]["template"]
+    return parse_finance_template_rows(data["FinancialTemplateStore"]["template"])
+
+
+def parse_finance_template_rows(template_array: List[Dict]) -> Dict[str, FinanceItem]:
 
     finance_template = {}
     for item in _parse_finance_item_template(template_array):
@@ -157,6 +143,8 @@ def parse_finance_item_template(json_data: str) -> Dict[str, FinanceItem]:
 def _parse_finance_item_template(array: List[Dict]) -> List[FinanceItem]:
     result = []
     for item in array:
+        if item.get("display") is False:
+            continue
         children = item.get("children")
         finance_item = FinanceItem(
             key=item["key"],
@@ -164,6 +152,7 @@ def _parse_finance_item_template(array: List[Dict]) -> List[FinanceItem]:
             children=_parse_finance_item_template(children) if children else [],
             spec=item.get("spec"),
             ref=item.get("ref"),
+            label_key=item.get("label_key"),
             industry=item.get("industry")
         )
         result.append(finance_item)

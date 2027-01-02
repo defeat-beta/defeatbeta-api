@@ -1,0 +1,935 @@
+{
+  "FinancialTemplateStore": {
+    "template": [
+      {
+        "key": "EQYZU",
+        "title": "TOTAL_ASSETS",
+        "children": [
+          {
+            "key": "EQGNO",
+            "title": "TOTAL_CURRENT_ASSETS",
+            "children": [
+              {
+                "key": "EQWXW",
+                "title": "CASH_AND_CASH_EQUIVALENTS",
+                "children": [
+                  {
+                    "key": "EQ4S1",
+                    "title": "CASH"
+                  },
+                  {
+                    "key": "EQDXT",
+                    "title": "CASH_EQUIVALENTS"
+                  },
+                  {
+                    "key": "EQQBT",
+                    "title": "DEPOSITS_WITH_BANKS_AND_OTHER_FINANCIAL_INSTITUTIONS"
+                  }
+                ]
+              },
+              {
+                "key": "EQ568",
+                "title": "SHORT_TERM_INVESTMENTS",
+                "children": [
+                  {
+                    "key": "EQQXP",
+                    "title": "TRADING_LISTED_INVESTMENTS_CURRENT"
+                  },
+                  {
+                    "key": "EQFEV",
+                    "title": "DERIVATIVE_INVESTMENT_AND_HEDGING_ASSETS_CURRENT"
+                  },
+                  {
+                    "key": "EQF5D",
+                    "title": "OTHER_SHORT_TERM_INVESTMENTS"
+                  }
+                ]
+              },
+              {
+                "key": "EQCLG",
+                "title": "CASH_RESTRICTED_OR_PLEDGED_CURRENT"
+              },
+              {
+                "key": "EQM4V",
+                "title": "TRADE_AND_OTHER_RECEIVABLES_CURRENT",
+                "children": [
+                  {
+                    "key": "EQHUP",
+                    "title": "TRADE_ACCOUNTS_RECEIVABLE_CURRENT"
+                  },
+                  {
+                    "key": "EQK2X",
+                    "title": "TAXES_RECEIVABLE_CURRENT"
+                  },
+                  {
+                    "key": "EQ6E9",
+                    "title": "OTHER_RECEIVABLES_CURRENT"
+                  },
+                  {
+                    "key": "EQ1N0",
+                    "title": "GENERAL_ALLOWANCE_FOR_RECEIVABLES_AND_WRITE_OFFS_CURRENT"
+                  }
+                ]
+              },
+              {
+                "key": "EQK1H",
+                "title": "PREPAYMENTS_AND_DEPOSITS_CURRENT"
+              },
+              {
+                "key": "EQ35Z",
+                "title": "DEFERRED_COSTS_ASSETS_CURRENT"
+              },
+              {
+                "key": "EQSCM",
+                "title": "DEFERRED_TAX_ASSETS_CURRENT"
+              },
+              {
+                "key": "EQEE9",
+                "title": "OTHER_CURRENT_ASSETS"
+              }
+            ]
+          },
+          {
+            "key": "EQLPU",
+            "title": "TOTAL_NON_CURRENT_ASSETS",
+            "children": [
+              {
+                "key": "EQ4VM",
+                "title": "NET_PROPERTY_PLANT_AND_EQUIPMENT",
+                "children": [
+                  {
+                    "key": "EQEJG",
+                    "title": "GROSS_PROPERTY_PLANT_AND_EQUIPMENT"
+                  },
+                  {
+                    "key": "EQUGP",
+                    "title": "ACCUMULATED_DEPRECIATION_AND_IMPAIRMENT"
+                  }
+                ]
+              },
+              {
+                "key": "EQMUN",
+                "title": "NET_INTANGIBLE_ASSETS",
+                "children": [
+                  {
+                    "key": "EQG6I",
+                    "title": "GROSS_GOODWILL_AND_OTHER_INTANGIBLE_ASSETS",
+                    "children": [
+                      {
+                        "key": "EQBSX",
+                        "title": "GOODWILL"
+                      },
+                      {
+                        "key": "EQEW7",
+                        "title": "INTANGIBLES_OTHER_THAN_GOODWILL"
+                      },
+                      {
+                        "key": "EQWWF",
+                        "title": "MORTGAGE_SERVICE_RIGHTS"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "EQOAJ",
+                    "title": "ACCUMULATED_AMORTIZATION_AND_IMPAIRMENT",
+                    "children": [
+                      {
+                        "key": "EQ47Y",
+                        "title": "ACCUMULATED_AMORTIZATION_AND_IMPAIRMENT_ON_GOODWILL"
+                      },
+                      {
+                        "key": "EQYW1",
+                        "title": "ACCUMULATED_AMORTIZATION_AND_IMPAIRMENT_ON_INTANGIBLES_OTHER_THAN_GOODWILL"
+                      },
+                      {
+                        "key": "EQREF",
+                        "title": "ACCUMULATED_AMORTIZATION_AND_IMPAIRMENT_ON_MORTGAGE_SERVICE_RIGHTS"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "key": "EQ3BP",
+                "title": "INVESTMENT_PROPERTIES_AND_PROPERTIES_HELD_FOR_DEVELOPMENT"
+              },
+              {
+                "key": "EQB10",
+                "title": "TOTAL_LONG_TERM_INVESTMENTS",
+                "children": [
+                  {
+                    "key": "EQXEK",
+                    "title": "LONG_TERM_EQUITY_INVESTMENTS"
+                  },
+                  {
+                    "key": "EQH7T",
+                    "title": "INVESTMENT_IN_FINANCIAL_ASSETS_NON_CURRENT",
+                    "children": [
+                      {
+                        "key": "EQZ8K",
+                        "title": "TRADING_SECURITIES_ASSETS_NON_CURRENT"
+                      },
+                      {
+                        "key": "EQHAK",
+                        "title": "FINANCIAL_INVESTMENT_SECURITIES_AVAILABLE_FOR_SALE_AND_HELD_TO_MATURITY_NON_CURRENT"
+                      },
+                      {
+                        "key": "EQX68",
+                        "title": "FINANCIAL_ASSETS_DESIGNATED_AS_FAIR_VALUE_THROUGH_PROFIT_OR_LOSS_NON_CURRENT",
+                        "children": [
+                          {
+                            "key": "EQT4G",
+                            "title": "SECURITIES_OF_UNAFFILIATED_ISSUERS"
+                          },
+                          {
+                            "key": "EQU5G",
+                            "title": "SECURITIES_OF_AFFILIATED_ISSUERS"
+                          }
+                        ]
+                      },
+                      {
+                        "key": "EQN21",
+                        "title": "DERIVATIVE_INVESTMENT_AND_HEDGING_ASSETS_NON_CURRENT"
+                      },
+                      {
+                        "key": "EQXJR",
+                        "title": "OTHER_FINANCIAL_ASSETS_NON_CURRENT"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "key": "EQ2BX",
+                "title": "TRADE_AND_OTHER_RECEIVABLES_NON_CURRENT"
+              },
+              {
+                "key": "EQ32V",
+                "title": "DEFERRED_TAX_ASSETS_NON_CURRENT"
+              },
+              {
+                "key": "EQ5JW",
+                "title": "DEFERRED_COSTS_ASSETS_NON_CURRENT"
+              },
+              {
+                "key": "EQULO",
+                "title": "OTHER_NON_CURRENT_ASSETS"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "EQRG7",
+        "title": "TOTAL_LIABILITIES",
+        "children": [
+          {
+            "key": "EQVQ9",
+            "title": "TOTAL_CURRENT_LIABILITIES",
+            "children": [
+              {
+                "key": "EQOKF",
+                "title": "FINANCIAL_LIABILITIES_CURRENT",
+                "children": [
+                  {
+                    "key": "EQKHU",
+                    "title": "CURRENT_DEBT_AND_CAPITAL_LEASE_OBLIGATION",
+                    "children": [
+                      {
+                        "key": "EQJGY",
+                        "title": "CURRENT_DEBT",
+                        "children": [
+                          {
+                            "key": "EQZDT",
+                            "title": "BANK_OVERDRAFT_CURRENT_DEBT"
+                          },
+                          {
+                            "key": "EQ6AA",
+                            "title": "NOTES_PAYABLE_CURRENT_DEBT"
+                          },
+                          {
+                            "key": "EQKL2",
+                            "title": "BANK_CREDIT_FACILITIES_CURRENT_DEBT"
+                          },
+                          {
+                            "key": "EQU55",
+                            "title": "OTHER_LOANS_CURRENT_DEBT"
+                          }
+                        ]
+                      },
+                      {
+                        "key": "EQHFD",
+                        "title": "CURRENT_PORTION_OF_LONG_TERM_DEBT_AND_CAPITAL_LEASE",
+                        "children": [
+                          {
+                            "key": "EQMXH",
+                            "title": "CURRENT_PORTION_OF_LONG_TERM_DEBT"
+                          },
+                          {
+                            "key": "EQWRT",
+                            "title": "CAPITAL_LEASE_OBLIGATIONS_CURRENT"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "key": "EQCBF",
+                    "title": "DERIVATIVE_AND_HEDGING_LIABILITIES_CURRENT"
+                  },
+                  {
+                    "key": "EQUWR",
+                    "title": "OTHER_FINANCIAL_LIABILITIES_CURRENT"
+                  }
+                ]
+              },
+              {
+                "key": "EQD9A",
+                "title": "PAYABLES_AND_ACCRUED_EXPENSES_CURRENT",
+                "children": [
+                  {
+                    "key": "EQF9J",
+                    "title": "TRADE_AND_OTHER_PAYABLES_CURRENT",
+                    "children": [
+                      {
+                        "key": "EQNFD",
+                        "title": "TRADE_ACCOUNTS_PAYABLE_CURRENT"
+                      },
+                      {
+                        "key": "EQID1",
+                        "title": "TAXES_PAYABLE_CURRENT"
+                      },
+                      {
+                        "key": "EQOME",
+                        "title": "OTHER_PAYABLE_CURRENT"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "EQXOD",
+                    "title": "ACCRUED_EXPENSES_CURRENT"
+                  }
+                ]
+              },
+              {
+                "key": "EQ1NX",
+                "title": "PROVISIONS_CURRENT"
+              },
+              {
+                "key": "EQL3T",
+                "title": "DEFERRED_LIABILITIES_CURRENT"
+              },
+              {
+                "key": "EQC7G",
+                "title": "TAX_LIABILITIES_CURRENT",
+                "children": [
+                  {
+                    "key": "EQQNX",
+                    "title": "DEFERRED_TAX_LIABILITIES_CURRENT"
+                  },
+                  {
+                    "key": "EQZQ3",
+                    "title": "PROVISION_FOR_TAX_LIABILITIES_CURRENT"
+                  }
+                ]
+              },
+              {
+                "key": "EQYEW",
+                "title": "OTHER_CURRENT_LIABILITIES"
+              }
+            ]
+          },
+          {
+            "key": "EQ7SO",
+            "title": "TOTAL_NON_CURRENT_LIABILITIES",
+            "children": [
+              {
+                "key": "EQ5T3",
+                "title": "FINANCIAL_LIABILITIES_NON_CURRENT",
+                "children": [
+                  {
+                    "key": "EQJFA",
+                    "title": "LONG_TERM_DEBT_AND_CAPITAL_LEASE_OBLIGATION",
+                    "children": [
+                      {
+                        "key": "EQW4W",
+                        "title": "LONG_TERM_DEBT",
+                        "children": [
+                          {
+                            "key": "EQCSK",
+                            "title": "NOTES_PAYABLES_NON_CURRENT"
+                          },
+                          {
+                            "key": "EQBDB",
+                            "title": "CONVERTIBLE_DEBENTURES_LOANS_NON_CURRENT"
+                          },
+                          {
+                            "key": "EQV53",
+                            "title": "BANK_INSTITUTIONAL_LOANS_NON_CURRENT"
+                          },
+                          {
+                            "key": "EQ2DS",
+                            "title": "OTHER_LOANS_NON_CURRENT"
+                          }
+                        ]
+                      },
+                      {
+                        "key": "EQJFL",
+                        "title": "CAPITAL_LEASE_OBLIGATIONS_NON_CURRENT"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "EQZ8V",
+                    "title": "DERIVATIVE_AND_HEDGING_LIABILITIES_NON_CURRENT"
+                  },
+                  {
+                    "key": "EQU7S",
+                    "title": "OTHER_FINANCIAL_LIABILITIES_NON_CURRENT"
+                  }
+                ]
+              },
+              {
+                "key": "EQMMO",
+                "title": "PAYABLES_AND_ACCRUED_EXPENSES_NON_CURRENT"
+              },
+              {
+                "key": "EQ7FJ",
+                "title": "PROVISIONS_NON_CURRENT"
+              },
+              {
+                "key": "EQZQ6",
+                "title": "DEFERRED_LIABILITIES_NON_CURRENT"
+              },
+              {
+                "key": "EQ57Z",
+                "title": "TAX_LIABILITIES_NON_CURRENT",
+                "children": [
+                  {
+                    "key": "EQJVS",
+                    "title": "DEFERRED_TAX_LIABILITIES_NON_CURRENT"
+                  },
+                  {
+                    "key": "EQ6A9",
+                    "title": "PROVISION_FOR_TAX_LIABILITIES_NON_CURRENT"
+                  }
+                ]
+              },
+              {
+                "key": "EQOPQ",
+                "title": "PREFERRED_SECURITIES_OUTSIDE_STOCK_EQUITY"
+              },
+              {
+                "key": "EQLMK",
+                "title": "OTHER_NON_CURRENT_LIABILITIES"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "EQE13",
+        "title": "TOTAL_EQUITY",
+        "children": [
+          {
+            "key": "EQTCA",
+            "title": "EQUITY_ATTRIBUTABLE_TO_PARENT_STOCKHOLDERS",
+            "children": [
+              {
+                "key": "EQZVT",
+                "title": "PAID_IN_CAPITAL",
+                "children": [
+                  {
+                    "key": "EQHYU",
+                    "title": "CAPITAL_STOCK",
+                    "children": [
+                      {
+                        "key": "EQT8F",
+                        "title": "COMMON_STOCK",
+                        "children": [
+                          {
+                            "key": "EQ2PU",
+                            "title": "COMMON_STOCK_WITH_PAR_VALUE"
+                          },
+                          {
+                            "key": "EQDMF",
+                            "title": "COMMON_STOCK_WITHOUT_PAR_VALUE"
+                          }
+                        ]
+                      },
+                      {
+                        "key": "EQ5U6",
+                        "title": "PREFERRED_STOCK"
+                      },
+                      {
+                        "key": "EQMRM",
+                        "title": "ADDITIONAL_PAID_IN_CAPITAL_SHARE_PREMIUM",
+                        "children": [
+                          {
+                            "key": "EQCZJ",
+                            "title": "ADDITIONAL_PAID_IN_CAPITAL_SHARE_PREMIUM_FOR_COMMON_STOCK"
+                          },
+                          {
+                            "key": "EQ00M",
+                            "title": "ADDITIONAL_PAID_IN_CAPITAL_SHARE_PREMIUM_FOR_PREFERRED_STOCK"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "key": "EQG4L",
+                    "title": "CAPITAL_REDEMPTION"
+                  },
+                  {
+                    "key": "EQ3R0",
+                    "title": "TREASURY_STOCK",
+                    "children": [
+                      {
+                        "key": "EQNMM",
+                        "title": "TREASURY_STOCK_FOR_COMMON_STOCK"
+                      },
+                      {
+                        "key": "EQIPK",
+                        "title": "TREASURY_STOCK_FOR_PREFERRED_STOCK"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "key": "EQX8Q",
+                "title": "STOCK_OPTIONS_WARRANTS_DEFERRED_SHARES_CONVERTIBLE_DEBENTURES"
+              },
+              {
+                "key": "EQFIP",
+                "title": "STOCK_SUBSCRIPTION"
+              },
+              {
+                "key": "EQ20R",
+                "title": "RETAINED_EARNINGS_ACCUMULATED_DEFICIT"
+              },
+              {
+                "key": "EQJAT",
+                "title": "RESERVES_ACCUMULATED_COMPREHENSIVE_INCOME_LOSSES",
+                "children": [
+                  {
+                    "key": "EQ4Q2",
+                    "title": "ACCUMULATED_REALIZED_GAIN_LOSS_ON_INVESTMENTS"
+                  },
+                  {
+                    "key": "EQK6F",
+                    "title": "NET_UNREALIZED_GAIN_LOSS_ON_INVESTMENTS"
+                  },
+                  {
+                    "key": "EQ9PN",
+                    "title": "SURPLUS_REVENUE_RESERVE"
+                  },
+                  {
+                    "key": "EQRXG",
+                    "title": "FIXED_ASSETS_REVALUATION_RESERVE"
+                  },
+                  {
+                    "key": "EQH68",
+                    "title": "CAPITAL_RESERVE"
+                  },
+                  {
+                    "key": "EQ85K",
+                    "title": "OTHER_RESERVES_ACCUMULATED_COMPREHENSIVE_INCOME"
+                  }
+                ]
+              },
+              {
+                "key": "EQFOS",
+                "title": "OTHER_EQUITY_INTEREST"
+              }
+            ]
+          },
+          {
+            "key": "EQVX1",
+            "title": "NON_CONTROLLING_MINORITY_INTERESTS_BALANCE_SHEET",
+            "label_key": "NON_CONTROLLING_MINORITY_INTERESTS"
+          }
+        ]
+      },
+      {
+        "key": "BalanceSheetSupplemental",
+        "title": "BALANCE_SHEET_SUPPLEMENTAL",
+        "children": [
+          {
+            "key": "ShareholdersFundsMovement",
+            "title": "SHAREHOLDERS_FUNDS_MOVEMENT",
+            "children": [
+              {
+                "key": "EQ2WG",
+                "title": "OPENING_SHAREHOLDERS_FUNDS"
+              },
+              {
+                "key": "EQIB2",
+                "title": "RETAINED_PROFIT_LOSS_FOR_THE_PERIOD"
+              },
+              {
+                "key": "EQJA8",
+                "title": "PRIOR_YEAR_ADJUSTMENT"
+              },
+              {
+                "key": "EQFVJ",
+                "title": "EQUITY_DIVIDENDS"
+              },
+              {
+                "key": "EQVA4",
+                "title": "EXCHANGE_ADJUSTMENTS"
+              },
+              {
+                "key": "EQK8C",
+                "title": "REVALUATIONS"
+              },
+              {
+                "key": "EQD7X",
+                "title": "OTHER_GAINS_AND_LOSSES"
+              },
+              {
+                "key": "EQRU6",
+                "title": "NEW_SHARE_CAPITAL"
+              },
+              {
+                "key": "EQVDA",
+                "title": "SHARE_OPTION_SCHEMES_RELEASE_EXPENSE"
+              },
+              {
+                "key": "EQF64",
+                "title": "PURCHASE_OF_OWN_SHARES"
+              },
+              {
+                "key": "EQBDZ",
+                "title": "PURCHASED_GOODWILL"
+              },
+              {
+                "key": "EQAAE",
+                "title": "AMORTIZATION_OF_GOODWILL"
+              },
+              {
+                "key": "EQKHK",
+                "title": "GOODWILL_TRANSFER"
+              },
+              {
+                "key": "EQJ72",
+                "title": "PENSION_RESERVE"
+              },
+              {
+                "key": "EQ9HU",
+                "title": "OTHER_TRANSFERS"
+              },
+              {
+                "key": "EQRHG",
+                "title": "CLOSING_SHAREHOLDERS_FUNDS"
+              }
+            ]
+          },
+          {
+            "key": "RetainedEarningsMovement",
+            "title": "RETAINED_EARNINGS_MOVEMENT",
+            "children": [
+              {
+                "key": "EQ3AL",
+                "title": "RETAINED_PROFITS_AT_BEGINNING_OF_PERIOD"
+              },
+              {
+                "key": "EQ2N8",
+                "title": "NET_PROFIT_LOSS_ATTRIBUTE_TO_MEMBERS"
+              },
+              {
+                "key": "EQT43",
+                "title": "TRANSFER_TO_FROM_RESERVES_PROVISIONS"
+              },
+              {
+                "key": "EQYX1",
+                "title": "ADJUSTMENTS_DUE_TO_CHANGE_IN_ACCOUNTING_POLICY"
+              },
+              {
+                "key": "EQLQO",
+                "title": "DIVIDENDS_PROVIDED_FOR_OR_PAID"
+              },
+              {
+                "key": "EQJ8T",
+                "title": "RETAINED_PROFITS_AT_END_OF_PERIOD"
+              }
+            ]
+          },
+          {
+            "key": "EQUDO",
+            "title": "AMOUNT_OF_LETTERS_OF_CREDIT_OUTSTANDING"
+          },
+          {
+            "key": "EQRIY",
+            "title": "AMOUNT_OF_GUARANTEED_DEBT"
+          },
+          {
+            "key": "EQYG2",
+            "title": "LAND_HELD_FOR_DEVELOPMENT"
+          },
+          {
+            "key": "EQGSL",
+            "title": "RESIDENT_TENANT_SECURITY_DEPOSITS"
+          },
+          {
+            "key": "EQP3V",
+            "title": "REVENUE_RESERVE_CLOSED_END_FUND_SUPPLEMENTAL"
+          },
+          {
+            "key": "EQA1D",
+            "title": "TOTAL_LIABILITIES_AS_REPORTED"
+          },
+          {
+            "key": "EQ4RH",
+            "title": "TOTAL_EQUITY_AS_REPORTED"
+          },
+          {
+            "key": "EQA3V",
+            "title": "BASIC_NET_ASSET_VALUE"
+          },
+          {
+            "key": "EQX0W",
+            "title": "BASIC_NET_ASSET_VALUE_PER_SHARE"
+          },
+          {
+            "key": "EQYY8",
+            "title": "DILUTED_NET_ASSET_VALUE"
+          },
+          {
+            "key": "EQOR9",
+            "title": "DILUTED_NET_ASSET_VALUE_PER_SHARE"
+          },
+          {
+            "key": "EQX61",
+            "title": "ORDINARY_SHARES_NUMBER",
+            "children": [
+              {
+                "key": "EQIZJ",
+                "title": "COMMON_SHARES_OUTSTANDING"
+              },
+              {
+                "key": "EQYA3",
+                "title": "COMMON_SHARES_TREASURY"
+              }
+            ]
+          },
+          {
+            "key": "EQYZ2",
+            "title": "PREFERRED_SHARES_NUMBER",
+            "children": [
+              {
+                "key": "EQKTV",
+                "title": "PREFERRED_SHARES_OUTSTANDING"
+              },
+              {
+                "key": "EQSLI",
+                "title": "PREFERRED_SHARES_TREASURY"
+              }
+            ]
+          },
+          {
+            "key": "EQLKW",
+            "title": "ADJUSTED_BASIC_NET_ASSET_VALUE"
+          },
+          {
+            "key": "EQAWW",
+            "title": "ADJUSTED_BASIC_NET_ASSET_VALUE_PER_SHARE"
+          },
+          {
+            "key": "EQDFU",
+            "title": "ADJUSTED_DILUTED_NET_ASSET_VALUE"
+          },
+          {
+            "key": "EQBAB",
+            "title": "ADJUSTED_DILUTED_NET_ASSET_VALUE_PER_SHARE"
+          },
+          {
+            "key": "EQYKY",
+            "title": "EPRA_NET_REINSTATEMENT_VALUE"
+          },
+          {
+            "key": "EQ6CG",
+            "title": "EPRA_NET_REINSTATEMENT_VALUE_PER_SHARE"
+          },
+          {
+            "key": "EQH47",
+            "title": "EPRA_NET_TANGIBLE_ASSETS"
+          },
+          {
+            "key": "EQO4O",
+            "title": "EPRA_NET_TANGIBLE_ASSETS_PER_SHARE"
+          },
+          {
+            "key": "EQX1U",
+            "title": "EPRA_NET_DISPOSAL_VALUE"
+          },
+          {
+            "key": "EQD44",
+            "title": "EPRA_NET_DISPOSAL_VALUE_PER_SHARE"
+          }
+        ]
+      },
+      {
+        "key": "EQMWL",
+        "title": "DEBT_MATURITY_SCHEDULE_TOTAL",
+        "children": [
+          {
+            "key": "EQGV8",
+            "title": "DEBT_DUE_IN_YEAR1"
+          },
+          {
+            "key": "EQ5MV",
+            "title": "DEBT_DUE_IN_YEAR2"
+          },
+          {
+            "key": "EQOUC",
+            "title": "DEBT_DUE_IN_YEAR3"
+          },
+          {
+            "key": "EQDDR",
+            "title": "DEBT_DUE_IN_YEAR4"
+          },
+          {
+            "key": "EQHP2",
+            "title": "DEBT_DUE_IN_YEAR5"
+          },
+          {
+            "key": "EQH7L",
+            "title": "DEBT_DUE_BEYOND"
+          },
+          {
+            "key": "EQ91M",
+            "title": "DEBT_INTERESTS_CHARGES_AND_OTHER_ADJUSTMENTS"
+          }
+        ]
+      },
+      {
+        "key": "EQINT",
+        "title": "CAPITAL_LEASE_OBLIGATION_MATURITY_SCHEDULE_TOTAL",
+        "children": [
+          {
+            "key": "EQDE6",
+            "title": "CAPITAL_LEASE_DUE_IN_YEAR1"
+          },
+          {
+            "key": "EQTM4",
+            "title": "CAPITAL_LEASE_DUE_IN_YEAR2"
+          },
+          {
+            "key": "EQ4AS",
+            "title": "CAPITAL_LEASE_DUE_IN_YEAR3"
+          },
+          {
+            "key": "EQIFS",
+            "title": "CAPITAL_LEASE_DUE_IN_YEAR4"
+          },
+          {
+            "key": "EQJ26",
+            "title": "CAPITAL_LEASE_DUE_IN_YEAR5"
+          },
+          {
+            "key": "EQ5BI",
+            "title": "CAPITAL_LEASE_DUE_BEYOND"
+          },
+          {
+            "key": "EQ5A7",
+            "title": "CAPITAL_LEASE_INTERESTS_CHARGES_AND_OTHER_ADJUSTMENTS"
+          }
+        ]
+      },
+      {
+        "key": "EQH7Q",
+        "title": "OPERATING_LEASE_OBLIGATION_MATURITY_SCHEDULE_TOTAL",
+        "children": [
+          {
+            "key": "EQ253",
+            "title": "OPERATING_LEASE_DUE_IN_YEAR1"
+          },
+          {
+            "key": "EQ7H7",
+            "title": "OPERATING_LEASE_DUE_IN_YEAR2"
+          },
+          {
+            "key": "EQA37",
+            "title": "OPERATING_LEASE_DUE_IN_YEAR3"
+          },
+          {
+            "key": "EQ15C",
+            "title": "OPERATING_LEASE_DUE_IN_YEAR4"
+          },
+          {
+            "key": "EQ07R",
+            "title": "OPERATING_LEASE_DUE_IN_YEAR5"
+          },
+          {
+            "key": "EQ5WT",
+            "title": "OPERATING_LEASE_DUE_BEYOND"
+          },
+          {
+            "key": "EQQ33",
+            "title": "OPERATING_LEASE_INTERESTS_CHARGES_AND_OTHER_ADJUSTMENTS"
+          }
+        ]
+      },
+      {
+        "key": "EQ71X",
+        "title": "OTHER_CONTRACTUAL_OBLIGATIONS_MATURITY_SCHEDULE_TOTAL",
+        "children": [
+          {
+            "key": "EQANN",
+            "title": "OTHER_CONTRACTUAL_OBLIGATIONS_DUE_IN_YEAR1"
+          },
+          {
+            "key": "EQRM0",
+            "title": "OTHER_CONTRACTUAL_OBLIGATIONS_DUE_IN_YEAR2"
+          },
+          {
+            "key": "EQ5FL",
+            "title": "OTHER_CONTRACTUAL_OBLIGATIONS_DUE_IN_YEAR3"
+          },
+          {
+            "key": "EQOGY",
+            "title": "OTHER_CONTRACTUAL_OBLIGATIONS_DUE_IN_YEAR4"
+          },
+          {
+            "key": "EQ9KW",
+            "title": "OTHER_CONTRACTUAL_OBLIGATIONS_DUE_IN_YEAR5"
+          },
+          {
+            "key": "EQ24Q",
+            "title": "OTHER_CONTRACTUAL_OBLIGATIONS_DUE_BEYOND"
+          },
+          {
+            "key": "EQVA9",
+            "title": "OTHER_CONTRACTUAL_OBLIGATIONS_INTEREST_CHARGES_AND_OTHER_ADJUSTMENTS"
+          }
+        ]
+      },
+      {
+        "key": "EQRIO",
+        "title": "TOTAL_DEBT"
+      },
+      {
+        "key": "EQV4N",
+        "title": "NET_DEBT"
+      },
+      {
+        "key": "EQZSD",
+        "title": "WORKING_CAPITAL"
+      },
+      {
+        "key": "EQ4YW",
+        "title": "INVESTED_CAPITAL"
+      },
+      {
+        "key": "EQDS8",
+        "title": "TANGIBLE_BOOK_VALUE"
+      },
+      {
+        "key": "EQ1HC",
+        "title": "COMMON_EQUITY_BOOK_VALUE"
+      }
+    ]
+  }
+}

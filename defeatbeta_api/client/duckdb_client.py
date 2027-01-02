@@ -432,6 +432,9 @@ class DuckDBClient:
                 status=status,
             )
 
+    def statement_templates(self, market):
+        return self._hf_client.statement_templates(market)
+
     def _spec_footer_index(self):
         spec = getattr(self._hf_client, "dataset_spec", None)
         index = spec.get("footer_index") if isinstance(spec, dict) else None

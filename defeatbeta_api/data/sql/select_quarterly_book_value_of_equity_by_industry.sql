@@ -7,7 +7,7 @@ WITH quarterly_data AS (
         '{stock_statement}'
     WHERE
         symbol in ({symbols})
-        AND item_name = 'stockholders_equity'
+        AND item_name = 'equity_attributable_to_parent_stockholders'
         AND period_type = 'quarterly'
         AND item_value IS NOT NULL
         AND report_date != 'TTM'

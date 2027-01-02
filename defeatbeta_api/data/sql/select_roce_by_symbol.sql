@@ -4,12 +4,12 @@ WITH roce_table AS (
         report_date,
         MAX(CASE WHEN item_name = 'ebit' THEN item_value END) AS ebit,
         MAX(CASE WHEN item_name = 'total_assets' THEN item_value END) AS total_assets,
-        MAX(CASE WHEN item_name = 'current_liabilities' THEN item_value END) AS current_liabilities
+        MAX(CASE WHEN item_name = 'total_current_liabilities' THEN item_value END) AS current_liabilities
     FROM
         '{url}'
     WHERE
         symbol = '{ticker}'
-        AND item_name IN ('ebit', 'total_assets', 'current_liabilities')
+        AND item_name IN ('ebit', 'total_assets', 'total_current_liabilities')
         AND report_date != 'TTM'
         AND period_type = 'quarterly'
         AND finance_type IN ('income_statement', 'balance_sheet')
@@ -29,39 +29,18 @@ base_data AS (
         ebit IS NOT NULL AND total_assets IS NOT NULL AND current_liabilities IS NOT NULL
 ),
 
-base_data_rn AS (
-    SELECT
-        *,
-        ROW_NUMBER() OVER (ORDER BY continuous_id ASC) AS rn_asc
-    FROM
-        base_data
+-- Keep only the most recent continuous run. A duplicate quarter and a
+-- missing quarter must not cancel each other out in a row-number offset.
+quarter_steps AS (
+    SELECT *, LEAD(continuous_id) OVER (ORDER BY report_date) - continuous_id AS step
+    FROM base_data
 ),
-
-grouped_data AS (
-    SELECT
-        *,
-        continuous_id - rn_asc AS group_id
-    FROM
-        base_data_rn
-),
-
 base_data_window AS (
-    SELECT
-        symbol,
-        report_date,
-        ebit,
-        capital_employed,
-        ROW_NUMBER() OVER (ORDER BY report_date ASC) AS rn
-    FROM
-        grouped_data t1
-        JOIN (
-            SELECT group_id
-            FROM grouped_data
-            ORDER BY continuous_id DESC
-            LIMIT 1
-        ) t2
-        ON t1.group_id = t2.group_id
-    ORDER BY continuous_id ASC
+    SELECT *
+    FROM quarter_steps
+    QUALIFY COUNT(*) FILTER (WHERE step <> 1) OVER (
+        ORDER BY report_date DESC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) = 0
 ),
 
 capital_employed_with_lag AS (
@@ -96,9 +75,9 @@ SELECT
     ROUND(
         CASE
             WHEN ebit < 0 OR avg_capital_employed < 0 THEN
-                -ABS(ebit / avg_capital_employed)
+                -ABS(ebit / NULLIF(avg_capital_employed, 0))
             ELSE
-                ebit / avg_capital_employed
+                ebit / NULLIF(avg_capital_employed, 0)
         END
     , 4) AS roce
 FROM capital_employed_avg

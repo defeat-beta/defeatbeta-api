@@ -1,0 +1,662 @@
+{
+  "FinancialTemplateStore": {
+    "template": [
+      {
+        "key": "EQ6JP",
+        "title": "CASH_FLOW_FROM_USED_IN_OPERATING_ACTIVITIES_DIRECT",
+        "children": [
+          {
+            "key": "EQ65B",
+            "title": "NET_CASH_FLOW_FROM_CONTINUING_OPERATING_ACTIVITIES_DIRECT",
+            "children": [
+              {
+                "key": "EQ63J",
+                "title": "CASH_RECEIPTS_FROM_OPERATING_ACTIVITIES_DIRECT",
+                "children": [
+                  {
+                    "key": "EQ9WP",
+                    "title": "RECEIPTS_FROM_SALE_OF_INVESTMENTS"
+                  },
+                  {
+                    "key": "EQ0P5",
+                    "title": "RECEIPTS_FROM_REALIZED_GAINS"
+                  },
+                  {
+                    "key": "EQ5L5",
+                    "title": "DIVIDENDS_RECEIVED_DIRECT"
+                  },
+                  {
+                    "key": "EQ7VX",
+                    "title": "INTEREST_RECEIVED_DIRECT"
+                  },
+                  {
+                    "key": "EQCU2",
+                    "title": "RECEIPTS_FROM_TAX_REFUNDS_DIRECT"
+                  },
+                  {
+                    "key": "EQWC0",
+                    "title": "OTHER_CASH_RECEIPTS_FROM_OPERATING_ACTIVITIES_DIRECT"
+                  }
+                ]
+              },
+              {
+                "key": "EQZFQ",
+                "title": "CASH_PAYMENTS_FROM_OPERATING_ACTIVITIES_DIRECT",
+                "children": [
+                  {
+                    "key": "EQQ3C",
+                    "title": "PAYMENTS_FOR_OPERATIONS_AND_FEES"
+                  },
+                  {
+                    "key": "EQKNZ",
+                    "title": "PAYMENTS_FOR_PURCHASE_OF_INVESTMENT"
+                  },
+                  {
+                    "key": "EQT8V",
+                    "title": "PAYMENTS_FOR_REALIZED_LOSSES"
+                  },
+                  {
+                    "key": "EQKCK",
+                    "title": "DIVIDENDS_PAID_CASH_FLOW_FROM_OPERATING_ACTIVITIES_DIRECT"
+                  },
+                  {
+                    "key": "EQI9N",
+                    "title": "INTEREST_PAID_DIRECT"
+                  },
+                  {
+                    "key": "EQSED",
+                    "title": "TAXES_PAID_DIRECT"
+                  },
+                  {
+                    "key": "EQ65Q",
+                    "title": "OTHER_CASH_PAYMENTS_FROM_OPERATING_ACTIVITIES_DIRECT"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "EQ1TS",
+            "title": "NET_CASH_FLOW_FROM_DISCONTINUED_OPERATING_ACTIVITIES_DIRECT"
+          }
+        ]
+      },
+      {
+        "key": "EQ9RO",
+        "title": "CASH_FLOW_FROM_OPERATING_ACTIVITIES_INDIRECT",
+        "children": [
+          {
+            "key": "EQ7Q1",
+            "title": "NET_CASH_FLOW_FROM_CONTINUING_OPERATING_ACTIVITIES_INDIRECT",
+            "children": [
+              {
+                "key": "EQ9KF",
+                "title": "CASH_GENERATED_FROM_OPERATING_ACTIVITIES",
+                "children": [
+                  {
+                    "key": "EQ42O",
+                    "title": "INCOME_LOSS_BEFORE_NON_CASH_ADJUSTMENT",
+                    "children": [
+                      {
+                        "key": "EQDA4",
+                        "title": "PROFIT_LOSS_BEFORE_TAXES"
+                      },
+                      {
+                        "key": "EQX6Q",
+                        "title": "PROFIT_LOSS_FROM_OPERATIONS"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "EQTMP",
+                    "title": "TOTAL_ADJUSTMENTS_FOR_NON_CASH_ITEMS",
+                    "children": [
+                      {
+                        "key": "EQV3R",
+                        "title": "DEPRECIATION_AMORTIZATION_AND_DEPLETION_NON_CASH_ADJUSTMENT",
+                        "children": [
+                          {
+                            "key": "EQ41Y",
+                            "title": "DEPRECIATION_AND_AMORTIZATION_NON_CASH_ADJUSTMENT",
+                            "children": [
+                              {
+                                "key": "EQFIR",
+                                "title": "DEPRECIATION_NON_CASH_ADJUSTMENT"
+                              },
+                              {
+                                "key": "EQWSZ",
+                                "title": "AMORTIZATION_NON_CASH_ADJUSTMENT"
+                              }
+                            ]
+                          },
+                          {
+                            "key": "EQO3I",
+                            "title": "DEPLETION_NON_CASH_ADJUSTMENT"
+                          }
+                        ]
+                      },
+                      {
+                        "key": "EQ3KD",
+                        "title": "AMORTIZATION_OF_SECURITIES_NON_CASH_ADJUSTMENT"
+                      },
+                      {
+                        "key": "EQ52S",
+                        "title": "AMORTIZATION_ACCRETION_OF_DISCOUNTS_AND_PREMIUMS_NON_CASH_ADJUSTMENT"
+                      },
+                      {
+                        "key": "EQKHE",
+                        "title": "AMORTIZATION_OF_ACQUISITION_COSTS_NON_CASH_ADJUSTMENT"
+                      },
+                      {
+                        "key": "EQ73Q",
+                        "title": "PURCHASE_SALE_OF_INVESTMENTS_NET_OPERATING",
+                        "children": [
+                          {
+                            "key": "EQY55",
+                            "title": "PURCHASE_OF_INVESTMENTS_OPERATING"
+                          },
+                          {
+                            "key": "EQOA3",
+                            "title": "SALE_OF_INVESTMENTS_OPERATING"
+                          }
+                        ]
+                      },
+                      {
+                        "key": "EQDIO",
+                        "title": "NET_INVESTMENT_INCOME_LOSS_NON_CASH_ADJUSTMENT",
+                        "children": [
+                          {
+                            "key": "EQKUL",
+                            "title": "DIVIDEND_AND_INTEREST_INCOME_NON_CASH_ADJUSTMENT"
+                          },
+                          {
+                            "key": "EQODZ",
+                            "title": "GAIN_LOSS_ON_FINANCIAL_INSTRUMENTS_NON_CASH_ADJUSTMENT"
+                          },
+                          {
+                            "key": "EQRX6",
+                            "title": "UNREALIZED_GAIN_LOSS_ON_FINANCIAL_INSTRUMENTS_NON_CASH_ADJUSTMENT"
+                          },
+                          {
+                            "key": "EQLFJ",
+                            "title": "GAIN_LOSS_ON_DERIVATIVES_NON_CASH_ADJUSTMENT"
+                          },
+                          {
+                            "key": "EQ7WB",
+                            "title": "NET_FOREIGN_EXCHANGE_GAIN_LOSS_NON_CASH_ADJUSTMENT",
+                            "children": [
+                              {
+                                "key": "EQQNG",
+                                "title": "NET_REALIZED_FOREIGN_CURRENCY_EXCHANGE_GAIN_LOSS"
+                              },
+                              {
+                                "key": "EQO94",
+                                "title": "NET_UNREALIZED_FOREIGN_CURRENCY_EXCHANGE_GAIN_LOSS"
+                              }
+                            ]
+                          },
+                          {
+                            "key": "EQVU8",
+                            "title": "IMPAIRMENT_REVERSALS_OF_INVESTMENTS_NON_CASH_ADJUSTMENT"
+                          }
+                        ]
+                      },
+                      {
+                        "key": "EQ3TZ",
+                        "title": "INTEREST_AND_FINANCE_INCOME_EXPENSES_NON_CASH_ADJUSTMENT"
+                      },
+                      {
+                        "key": "EQ1FM",
+                        "title": "OTHER_NON_CASH_ITEMS"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "EQXNQ",
+                    "title": "CHANGES_IN_OPERATING_CAPITAL",
+                    "children": [
+                      {
+                        "key": "EQP24",
+                        "title": "CHANGE_IN_TRADE_AND_OTHER_RECEIVABLES",
+                        "children": [
+                          {
+                            "key": "EQ4KP",
+                            "title": "CHANGE_IN_TRADE_ACCOUNTS_RECEIVABLE"
+                          },
+                          {
+                            "key": "EQEVP",
+                            "title": "CHANGE_IN_OTHER_RECEIVABLES"
+                          }
+                        ]
+                      },
+                      {
+                        "key": "EQIG8",
+                        "title": "CHANGE_IN_PREPAYMENTS_AND_DEPOSITS"
+                      },
+                      {
+                        "key": "EQAHW",
+                        "title": "CHANGE_IN_OTHER_ASSETS"
+                      },
+                      {
+                        "key": "EQQKI",
+                        "title": "CHANGE_IN_PAYABLES_AND_ACCRUED_EXPENSES",
+                        "children": [
+                          {
+                            "key": "EQ0EO",
+                            "title": "CHANGE_IN_TRADE_AND_OTHER_PAYABLES",
+                            "children": [
+                              {
+                                "key": "EQX5S",
+                                "title": "CHANGE_IN_TRADE_ACCOUNTS_PAYABLE"
+                              },
+                              {
+                                "key": "EQCP4",
+                                "title": "CHANGE_IN_OTHER_PAYABLES"
+                              }
+                            ]
+                          },
+                          {
+                            "key": "EQZYV",
+                            "title": "CHANGE_IN_ACCRUED_EXPENSES"
+                          }
+                        ]
+                      },
+                      {
+                        "key": "EQB6V",
+                        "title": "CHANGE_IN_OTHER_LIABILITIES"
+                      },
+                      {
+                        "key": "EQZ4K",
+                        "title": "CHANGE_IN_OTHER_OPERATING_CAPITAL"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "key": "EQNE2",
+                "title": "DIVIDEND_PAID_CASH_FLOW_FROM_OPERATING_ACTIVITIES_INDIRECT"
+              },
+              {
+                "key": "EQI1Q",
+                "title": "DIVIDEND_RECEIVED_CASH_FLOW_FROM_OPERATING_ACTIVITIES_INDIRECT"
+              },
+              {
+                "key": "EQLH1",
+                "title": "INVESTMENT_RECEIPTS_CASH_FLOW_FROM_OPERATING_ACTIVITIES_INDIRECT"
+              },
+              {
+                "key": "EQVGT",
+                "title": "INTEREST_PAID_CASH_FLOW_FROM_OPERATING_ACTIVITIES_INDIRECT"
+              },
+              {
+                "key": "EQXY2",
+                "title": "INTEREST_RECEIVED_CASH_FLOW_FROM_OPERATING_ACTIVITIES_INDIRECT"
+              },
+              {
+                "key": "EQJVQ",
+                "title": "TAXES_REFUND_PAID_INDIRECT",
+                "children": [
+                  {
+                    "key": "EQFTS",
+                    "title": "DOMESTIC_TAX_REFUND_PAID_INDIRECT"
+                  },
+                  {
+                    "key": "EQZN6",
+                    "title": "OVERSEAS_TAX_REFUND_PAID_INDIRECT"
+                  }
+                ]
+              },
+              {
+                "key": "EQK7B",
+                "title": "OTHER_OPERATING_CASH_FLOW"
+              }
+            ]
+          },
+          {
+            "key": "EQGFM",
+            "title": "NET_CASH_FLOW_FROM_DISCONTINUED_OPERATING_ACTIVITIES"
+          }
+        ]
+      },
+      {
+        "key": "EQ1HW",
+        "title": "CASH_FLOW_FROM_INVESTING_ACTIVITIES",
+        "children": [
+          {
+            "key": "EQBDY",
+            "title": "CASH_FLOW_FROM_CONTINUING_INVESTING_ACTIVITIES",
+            "children": [
+              {
+                "key": "EQ8SR",
+                "title": "PURCHASE_SALE_OF_INVESTMENTS_NET",
+                "children": [
+                  {
+                    "key": "EQEFP",
+                    "title": "PURCHASE_OF_INVESTMENTS"
+                  },
+                  {
+                    "key": "EQKDV",
+                    "title": "SALE_OF_INVESTMENTS"
+                  }
+                ]
+              },
+              {
+                "key": "EQ1XC",
+                "title": "PURCHASE_SALE_AND_DISPOSAL_OF_PROPERTY_PLANT_AND_EQUIPMENT_NET",
+                "children": [
+                  {
+                    "key": "EQW10",
+                    "title": "PURCHASE_OF_PROPERTY_PLANT_AND_EQUIPMENT"
+                  },
+                  {
+                    "key": "EQS42",
+                    "title": "SALE_AND_DISPOSAL_OF_PROPERTY_PLANT_AND_EQUIPMENT"
+                  }
+                ]
+              },
+              {
+                "key": "EQL9Z",
+                "title": "PURCHASE_SALE_OF_BUSINESS_NET",
+                "children": [
+                  {
+                    "key": "EQJ61",
+                    "title": "PURCHASE_ACQUISITION_OF_BUSINESS"
+                  },
+                  {
+                    "key": "EQMCA",
+                    "title": "SALE_OF_BUSINESS"
+                  }
+                ]
+              },
+              {
+                "key": "EQT7R",
+                "title": "PURCHASE_SALE_OF_OTHER_NON_CURRENT_ASSETS_NET",
+                "children": [
+                  {
+                    "key": "EQOU5",
+                    "title": "PURCHASE_OF_OTHER_NON_CURRENT_ASSETS"
+                  },
+                  {
+                    "key": "EQ983",
+                    "title": "SALES_OF_OTHER_NON_CURRENT_ASSETS"
+                  }
+                ]
+              },
+              {
+                "key": "EQWNW",
+                "title": "INTEREST_RECEIVED_PAID_CASH_FLOW_FROM_INVESTING_ACTIVITIES"
+              },
+              {
+                "key": "EQDI6",
+                "title": "DIVIDENDS_RECEIVED_PAID_CASH_FLOW_FROM_INVESTING_ACTIVITIES"
+              },
+              {
+                "key": "EQIXM",
+                "title": "INCOME_TAXES_REFUND_PAID_CASH_FLOW_FROM_INVESTING_ACTIVITIES"
+              },
+              {
+                "key": "EQ4EP",
+                "title": "OTHER_INVESTING_CASH_FLOW"
+              }
+            ]
+          },
+          {
+            "key": "EQGQN",
+            "title": "NET_CASH_FLOW_FROM_DISCONTINUED_INVESTING_ACTIVITIES"
+          }
+        ]
+      },
+      {
+        "key": "EQZNP",
+        "title": "CASH_FLOW_FROM_FINANCING_ACTIVITIES",
+        "children": [
+          {
+            "key": "EQPNK",
+            "title": "CASH_FLOW_FROM_CONTINUING_FINANCING_ACTIVITIES",
+            "children": [
+              {
+                "key": "EQYUI",
+                "title": "ISSUANCE_OF_PAYMENTS_FOR_COMMON_STOCK_NET",
+                "children": [
+                  {
+                    "key": "EQQC8",
+                    "title": "PROCEEDS_FROM_ISSUANCE_OF_COMMON_STOCK"
+                  },
+                  {
+                    "key": "EQ8PF",
+                    "title": "PAYMENTS_FOR_COMMON_STOCK"
+                  }
+                ]
+              },
+              {
+                "key": "EQGBN",
+                "title": "ISSUANCE_OF_PAYMENTS_FOR_PREFERRED_STOCK_NET",
+                "children": [
+                  {
+                    "key": "EQ7MZ",
+                    "title": "PROCEEDS_FROM_ISSUANCE_OF_PREFERRED_STOCK"
+                  },
+                  {
+                    "key": "EQ7F8",
+                    "title": "PAYMENTS_FOR_PREFERRED_STOCK"
+                  }
+                ]
+              },
+              {
+                "key": "EQW4I",
+                "title": "ISSUANCE_OF_REPAYMENTS_FOR_DEBT_NET",
+                "children": [
+                  {
+                    "key": "EQQ2Z",
+                    "title": "PROCEEDS_FROM_ISSUANCE_OF_DEBT"
+                  },
+                  {
+                    "key": "EQKLO",
+                    "title": "REPAYMENTS_FOR_DEBT"
+                  }
+                ]
+              },
+              {
+                "key": "EQ91C",
+                "title": "CASH_DIVIDENDS_AND_INTEREST_PAID",
+                "children": [
+                  {
+                    "key": "EQQUA",
+                    "title": "CASH_DIVIDENDS_PAID",
+                    "children": [
+                      {
+                        "key": "EQ3FF",
+                        "title": "COMMON_STOCK_DIVIDENDS_PAID"
+                      },
+                      {
+                        "key": "EQTGZ",
+                        "title": "PREFERRED_STOCK_DIVIDENDS_PAID"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "EQG9S",
+                    "title": "INTEREST_PAID_CFF"
+                  }
+                ]
+              },
+              {
+                "key": "EQY3K",
+                "title": "ISSUE_AND_FINANCING_COSTS",
+                "children": [
+                  {
+                    "key": "EQ8W5",
+                    "title": "SHARE_ISSUANCE_COSTS"
+                  },
+                  {
+                    "key": "EQ9BC",
+                    "title": "DEBT_ISSUANCE_COSTS"
+                  }
+                ]
+              },
+              {
+                "key": "EQCKL",
+                "title": "OTHER_FINANCING_CASH_FLOW"
+              }
+            ]
+          },
+          {
+            "key": "EQ4UZ",
+            "title": "NET_CASH_FLOW_FROM_DISCONTINUED_FINANCING_ACTIVITIES"
+          }
+        ]
+      },
+      {
+        "key": "EQFJY",
+        "title": "CASH_FLOW_FROM_DISCONTINUED_OPERATION_INCLUDED_IN_NET_CHANGE_IN_CASH"
+      },
+      {
+        "key": "EQAVQ",
+        "title": "OTHER_CASH_ADJUSTMENTS_INCLUDED_IN_CHANGE_IN_CASH"
+      },
+      {
+        "key": "EQU9Z",
+        "title": "CASH_AND_CASH_EQUIVALENTS_END_OF_PERIOD",
+        "children": [
+          {
+            "key": "EQHH0",
+            "title": "CHANGE_IN_CASH"
+          },
+          {
+            "key": "EQ3UP",
+            "title": "EFFECT_OF_EXCHANGE_RATE_CHANGES"
+          },
+          {
+            "key": "EQREN",
+            "title": "OTHER_CHANGES",
+            "children": [
+              {
+                "key": "EQS9H",
+                "title": "INCREASE_DECREASE_IN_LIQUID_RESOURCES"
+              }
+            ]
+          },
+          {
+            "key": "EQECK",
+            "title": "CASH_AND_CASH_EQUIVALENTS_BEGINNING_OF_PERIOD"
+          }
+        ]
+      },
+      {
+        "key": "CashFlowSupplemental",
+        "title": "CASH_FLOW_SUPPLEMENTAL",
+        "children": [
+          {
+            "key": "EQC3H",
+            "title": "CHANGE_IN_CASH_AS_REPORTED_SUPPLEMENTAL"
+          },
+          {
+            "key": "EQ2GM",
+            "title": "INCOME_TAX_PAID_SUPPLEMENTAL"
+          },
+          {
+            "key": "EQ988",
+            "title": "INCOME_TAX_REFUND_SUPPLEMENTAL"
+          },
+          {
+            "key": "EQ7TO",
+            "title": "INTEREST_PAID_SUPPLEMENTAL"
+          },
+          {
+            "key": "EQ6WA",
+            "title": "INTEREST_RECEIVED_SUPPLEMENTAL"
+          },
+          {
+            "key": "EQ9PZ",
+            "title": "TOTAL_NET_CHANGE_IN_CASH"
+          },
+          {
+            "key": "ReconciliationOfCash",
+            "title": "RECONCILIATION_OF_CASH",
+            "children": [
+              {
+                "key": "EQV5A",
+                "title": "CASH_RECONCILIATION_OF_CASH"
+              },
+              {
+                "key": "EQK6V",
+                "title": "DEPOSITS_AT_CALL_RECONCILIATION_OF_CASH"
+              },
+              {
+                "key": "EQVSU",
+                "title": "BANK_OVERDRAFT_RECONCILIATION_OF_CASH"
+              },
+              {
+                "key": "EQYCA",
+                "title": "OTHER_RECONCILIATION_OF_CASH"
+              },
+              {
+                "key": "EQYTL",
+                "title": "TOTAL_CASH_AT_END_OF_PERIODS_RECONCILIATION_OF_CASH"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "CashFlowOperatingMetrics",
+        "title": "CASH_FLOW_OPERATING_METRICS",
+        "children": [
+          {
+            "key": "EQX4D",
+            "title": "REPORTED_BASIC_FUNDS_FROM_OPERATIONS"
+          },
+          {
+            "key": "EQKEU",
+            "title": "REPORTED_BASIC_ADJUSTED_FUNDS_FROM_OPERATIONS"
+          },
+          {
+            "key": "EQMPF",
+            "title": "REPORTED_BASIC_FUNDS_FROM_OPERATIONS_PER_SHARE"
+          },
+          {
+            "key": "EQSPU",
+            "title": "REPORTED_BASIC_ADJUSTED_FUNDS_FROM_OPERATIONS_PER_SHARE"
+          },
+          {
+            "key": "EQ5T6",
+            "title": "REPORTED_DILUTED_FUNDS_FROM_OPERATIONS"
+          },
+          {
+            "key": "EQX6C",
+            "title": "REPORTED_DILUTED_ADJUSTED_FUNDS_FROM_OPERATIONS"
+          },
+          {
+            "key": "EQESD",
+            "title": "REPORTED_DILUTED_FUNDS_FROM_OPERATIONS_PER_SHARE"
+          },
+          {
+            "key": "EQR84",
+            "title": "REPORTED_DILUTED_ADJUSTED_FUNDS_FROM_OPERATIONS_PER_SHARE"
+          }
+        ]
+      },
+      {
+        "key": "EQ58O",
+        "title": "FREE_CASH_FLOW_TO_FIRM"
+      },
+      {
+        "key": "EQUZ0",
+        "title": "CAPITAL_EXPENDITURE_CALCULATED"
+      },
+      {
+        "key": "EQKYY",
+        "title": "ISSUANCE_OF_CAPITAL_STOCK"
+      },
+      {
+        "key": "EQB2X",
+        "title": "REPURCHASE_OF_CAPITAL_STOCK"
+      },
+      {
+        "key": "EQBM5",
+        "title": "FREE_CASH_FLOW_TO_CASH_FLOW_FROM_OPERATING_ACTIVITIES"
+      }
+    ]
+  }
+}

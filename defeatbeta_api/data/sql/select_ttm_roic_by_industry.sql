@@ -1,19 +1,5 @@
 WITH raw_data AS (
-    SELECT
-        symbol,
-        report_date,
-        MAX(CASE WHEN item_name = 'ebit' THEN item_value END) AS ebit,
-        MAX(CASE WHEN item_name = 'tax_rate_for_calcs' THEN item_value END) AS tax_rate_for_calcs,
-        MAX(CASE WHEN item_name = 'invested_capital' THEN item_value END) AS invested_capital
-    FROM
-        '{stock_statement}'
-    WHERE
-        symbol IN ({symbols})
-        AND item_name IN ('ebit', 'tax_rate_for_calcs', 'invested_capital')
-        AND period_type = 'quarterly'
-        AND report_date != 'TTM'
-        AND finance_type IN ('income_statement', 'balance_sheet')
-    GROUP BY symbol, report_date
+{roic_inputs}
 ),
 
 quarterly_data AS (
@@ -36,7 +22,7 @@ ttm_window AS (
             ORDER BY CAST(report_date AS DATE)
             ROWS BETWEEN 3 PRECEDING AND CURRENT ROW
         ) AS ttm_nopat,
-        COUNT(*) OVER (
+        COUNT(DISTINCT continuous_id) OVER (
             PARTITION BY symbol
             ORDER BY CAST(report_date AS DATE)
             ROWS BETWEEN 3 PRECEDING AND CURRENT ROW

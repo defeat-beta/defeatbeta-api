@@ -10,7 +10,7 @@ on:
       baseline:
         description: Release that rechecks the errors
         required: true
-        default: release-0.0.62
+        default: release-0.0.63
       limit:
         description: Keep only the first N sorted tickers (0 runs all)
         required: true

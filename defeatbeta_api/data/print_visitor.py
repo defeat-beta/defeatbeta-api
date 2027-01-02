@@ -11,8 +11,8 @@ from defeatbeta_api.utils.util import load_item_dictionary
 
 
 class PrintVisitor(StatementVisitor):
-    def __init__(self):
-        self.finance_item_describe = load_item_dictionary()
+    def __init__(self, labels=None):
+        self.finance_item_describe = load_item_dictionary() if labels is None else labels
         self.table_data = []
         self.headers = []
         self.parent_index = []
@@ -32,7 +32,7 @@ class PrintVisitor(StatementVisitor):
             return
 
         prefix = " " * layer + ("+" if has_children else "")
-        item_desc = self.finance_item_describe.get(item.get_title(), item.get_title())
+        item_desc = self.finance_item_describe.get(item.label_key or item.title, item.title)
 
         row_data = [prefix + item_desc]
         frame = [item_desc]

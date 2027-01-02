@@ -1,20 +1,15 @@
-WITH quarterly_data AS (
-    SELECT
-        symbol,
-        report_date,
-        item_name,
-        item_value,
-        finance_type,
-        period_type,
-        YEAR(report_date::DATE) * 4 + QUARTER(report_date::DATE) AS continuous_id
-    FROM
-        '{ttm_fcf_url}'
-    WHERE
-        symbol = '{ticker}'
-        AND item_name = 'free_cash_flow'
-        AND period_type = 'quarterly'
-        AND item_value IS NOT NULL
-        AND report_date != 'TTM'
+WITH flows AS (
+    SELECT symbol, report_date, period_type, {metric_expression} AS item_value
+    FROM '{ttm_fcf_url}'
+    WHERE symbol = '{ticker}' AND period_type IN ('quarterly', 'TTM') AND finance_type = 'cash_flow'
+    GROUP BY symbol, report_date, period_type
+    HAVING item_value IS NOT NULL
+),
+quarterly_data AS (
+    SELECT symbol, report_date, item_value,
+           YEAR(report_date::DATE) * 4 + QUARTER(report_date::DATE) AS continuous_id
+    FROM flows
+    WHERE period_type = 'quarterly'
 ),
 sliding_window AS (
     SELECT
@@ -25,16 +20,13 @@ sliding_window AS (
         SELECT
             symbol,
             report_date,
-            item_name,
             item_value,
-            finance_type,
-            period_type,
             SUM(item_value) OVER (
                 PARTITION BY symbol
                 ORDER BY CAST(report_date AS DATE)
                 ROWS BETWEEN 3 PRECEDING AND CURRENT ROW
             ) AS ttm_free_cash_flow,
-            COUNT(*) OVER (
+            COUNT(DISTINCT continuous_id) OVER (
                 PARTITION BY symbol
                 ORDER BY CAST(report_date AS DATE)
                 ROWS BETWEEN 3 PRECEDING AND CURRENT ROW
@@ -66,3 +58,10 @@ sliding_window AS (
 )
 SELECT
     * from sliding_window
+
+UNION ALL
+-- Native TTM has no quarterly breakdown. Never mix components across periods.
+SELECT report_date, item_value, NULL AS report_date_2_fcf
+FROM flows ANTI JOIN sliding_window USING (report_date)
+WHERE period_type = 'TTM'
+ORDER BY report_date

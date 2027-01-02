@@ -31,9 +31,18 @@ from defeatbeta_api.utils.const import stock_profile, stock_earning_calendar, st
     stock_prices, stock_statement, income_statement, balance_sheet, cash_flow, quarterly, annual, \
     stock_revenue_breakdown, stock_shares_outstanding, exchange_rate, \
     stock_sec_filing
-from defeatbeta_api.utils.util import load_finance_template, parse_all_title_keys, income_statement_template_type, \
-    balance_sheet_template_type, cash_flow_template_type, sp500_cagr_returns_rolling, validate_dcf_directory, \
+from defeatbeta_api.utils.util import load_finance_template, parse_finance_template_rows, parse_all_title_keys, statement_template_type, \
+    sp500_cagr_returns_rolling, validate_dcf_directory, \
     in_notebook
+
+
+_WACC_COLUMNS = [
+    "symbol", "report_date", "market_capitalization", "exchange_rate", "total_debt",
+    "total_debt_usd", "interest_expense", "interest_expense_usd", "pretax_income",
+    "pretax_income_usd", "tax_provision", "tax_provision_usd", "tax_rate_for_calcs",
+    "sp500_cagr_end", "sp500_10y_cagr", "treasure_10y_yield", "beta_5y",
+    "weight_of_debt", "weight_of_equity", "cost_of_debt", "cost_of_equity", "wacc",
+]
 
 
 def _to_datetime_us(values: pd.Series) -> pd.Series:
@@ -41,6 +50,20 @@ def _to_datetime_us(values: pd.Series) -> pd.Series:
     if values.dtype == "datetime64[us]":
         return values.copy()
     return pd.to_datetime(values).astype("datetime64[us]")
+
+
+def _metric_expression(metric: str) -> str:
+    """Keep public result column names independent of the Yahoo field names."""
+    if metric == "free_cash_flow":
+        return load_sql("statement_fcf")
+    field = {
+        "operating_income": "total_operating_profit_loss",
+        "net_income_common_stockholders": "net_income_available_to_common_stockholders",
+        "total_revenue": "total_revenue",
+        "gross_profit": "gross_profit",
+        "ebitda": "ebitda",
+    }[metric]
+    return f"MAX(item_value) FILTER (item_name = '{field}')"
 
 
 class Ticker:
@@ -268,34 +291,34 @@ class Ticker:
         return result_df
 
     def quarterly_gross_margin(self) -> pd.DataFrame:
-        return self._generate_margin('gross', 'quarterly', 'gross_profit', 'gross_margin')
+        return self._generate_margin('quarterly', 'gross_profit', 'gross_margin')
 
     def annual_gross_margin(self) -> pd.DataFrame:
-        return self._generate_margin('gross', 'annual', 'gross_profit', 'gross_margin')
+        return self._generate_margin('annual', 'gross_profit', 'gross_margin')
 
     def quarterly_operating_margin(self) -> pd.DataFrame:
-        return self._generate_margin('operating', 'quarterly', 'operating_income', 'operating_margin')
+        return self._generate_margin('quarterly', 'operating_income', 'operating_margin')
 
     def annual_operating_margin(self) -> pd.DataFrame:
-        return self._generate_margin('operating', 'annual', 'operating_income', 'operating_margin')
+        return self._generate_margin('annual', 'operating_income', 'operating_margin')
 
     def quarterly_net_margin(self) -> pd.DataFrame:
-        return self._generate_margin('net', 'quarterly', 'net_income_common_stockholders', 'net_margin')
+        return self._generate_margin('quarterly', 'net_income_common_stockholders', 'net_margin')
 
     def annual_net_margin(self) -> pd.DataFrame:
-        return self._generate_margin('net', 'annual', 'net_income_common_stockholders', 'net_margin')
+        return self._generate_margin('annual', 'net_income_common_stockholders', 'net_margin')
 
     def quarterly_ebitda_margin(self) -> pd.DataFrame:
-        return self._generate_margin('ebitda', 'quarterly', 'ebitda', 'ebitda_margin')
+        return self._generate_margin('quarterly', 'ebitda', 'ebitda_margin')
 
     def annual_ebitda_margin(self) -> pd.DataFrame:
-        return self._generate_margin('ebitda', 'annual', 'ebitda', 'ebitda_margin')
+        return self._generate_margin('annual', 'ebitda', 'ebitda_margin')
 
     def quarterly_fcf_margin(self) -> pd.DataFrame:
-        return self._generate_margin('fcf', 'quarterly', 'free_cash_flow', 'fcf_margin')
+        return self._generate_margin('quarterly', 'free_cash_flow', 'fcf_margin')
 
     def annual_fcf_margin(self) -> pd.DataFrame:
-        return self._generate_margin('fcf', 'annual', 'free_cash_flow', 'fcf_margin')
+        return self._generate_margin('annual', 'free_cash_flow', 'fcf_margin')
 
     def earning_call_transcripts(self) -> Transcripts:
         """Access US or HK earnings calls. Half-year periods H1 and H2 use Q2 and Q4."""
@@ -837,10 +860,12 @@ class Ticker:
         return result_df
 
     def ttm_fcf(self) -> pd.DataFrame:
+        """Prefer four consecutive quarters. Native TTM fallback has a null report_date_2_fcf."""
         ttm_fcf_url = self.huggingface_client.get_url_path(stock_statement)
         ttm_fcf_sql = load_sql("select_ttm_fcf_by_symbol",
                               ticker=self.ticker,
-                              ttm_fcf_url=ttm_fcf_url)
+                              ttm_fcf_url=ttm_fcf_url,
+                              metric_expression=_metric_expression("free_cash_flow"))
         ttm_fcf_df = self.duckdb_client.query(ttm_fcf_sql)
 
         company_info = self.company_meta.get_company_info(self.ticker)
@@ -1070,7 +1095,8 @@ class Ticker:
 
     def roic(self) -> pd.DataFrame:
         url = self.huggingface_client.get_url_path(stock_statement)
-        sql = load_sql("select_roic_by_symbol", ticker = self.ticker, url = url)
+        inputs = load_sql("statement_roic_inputs", url=url, symbols=f"'{self.ticker}'")
+        sql = load_sql("select_roic_by_symbol", roic_inputs=inputs)
         result_df = self.duckdb_client.query(sql)
         result_df = result_df[[
             'symbol',
@@ -1155,9 +1181,29 @@ class Ticker:
         return result_df
 
     def wacc(self) -> pd.DataFrame:
+        """Extend WACC to market dates only if the latest quarter has complete inputs."""
+        return self._wacc(require_latest=False)
+
+    def _wacc(self, *, require_latest: bool) -> pd.DataFrame:
         url = self.huggingface_client.get_url_path(stock_statement)
-        sql = load_sql("select_wacc_by_symbol", ticker = self.ticker, url = url)
+        sql = load_sql("select_wacc_by_symbol", ticker=self.ticker, url=url)
         wacc_df = self.duckdb_client.query(sql)
+        if wacc_df.empty:
+            return pd.DataFrame(columns=_WACC_COLUMNS)
+
+        inputs = ["total_debt", "interest_expense", "pretax_income", "tax_provision", "tax_rate_for_calcs"]
+        latest = wacc_df.iloc[-1]
+        missing = [key.replace("_", " ") for key in inputs if pd.isna(latest[key])]
+        if missing:
+            if require_latest:
+                raise ValueError(
+                    f"Cannot calculate DCF for {self.ticker}: WACC data is unavailable. "
+                    f"Quarter ending {latest['report_date']} is missing {', '.join(missing)}."
+                )
+            wacc_df = wacc_df.iloc[:-1].copy()
+            if wacc_df.empty:
+                return pd.DataFrame(columns=_WACC_COLUMNS)
+
         company_info = self.company_meta.get_company_info(self.ticker)
         currency = company_info["financial_currency"] if company_info and company_info.get("financial_currency") else 'USD'
 
@@ -1207,21 +1253,23 @@ class Ticker:
             direction='backward'
         )
 
-        max_date = wacc_df['report_date'].max()
+        if missing:
+            result_df = result_df1
+        else:
+            max_date = wacc_df['report_date'].max()
+            market_cap_after = market_cap_df.loc[
+                (market_cap_df['report_date'] >= pd.Timestamp.today() - pd.DateOffset(years=5)) &
+                (market_cap_df['report_date'] >= max_date)
+            ]
 
-        market_cap_after = market_cap_df.loc[
-            (market_cap_df['report_date'] >= pd.Timestamp.today() - pd.DateOffset(years=5)) &
-            (market_cap_df['report_date'] >= max_date)
-        ]
-
-        result_df2 = pd.merge_asof(
-            market_cap_after,
-            wacc_df,
-            left_on='report_date',
-            right_on='report_date',
-            direction='backward'
-        )
-        result_df = pd.concat([result_df1, result_df2], ignore_index=True).drop_duplicates().sort_values('report_date').reset_index(drop=True)
+            result_df2 = pd.merge_asof(
+                market_cap_after,
+                wacc_df,
+                left_on='report_date',
+                right_on='report_date',
+                direction='backward'
+            )
+            result_df = pd.concat([result_df1, result_df2], ignore_index=True).drop_duplicates().sort_values('report_date').reset_index(drop=True)
 
         result_df = result_df[[
             'symbol',
@@ -1283,25 +1331,6 @@ class Ticker:
             direction='backward'
         )
 
-        result_df = result_df[[
-            'symbol',
-            'report_date',
-            'market_capitalization',
-            'exchange_rate',
-            'total_debt',
-            'total_debt_usd',
-            'interest_expense',
-            'interest_expense_usd',
-            'pretax_income',
-            'pretax_income_usd',
-            'tax_provision',
-            'tax_provision_usd',
-            'tax_rate_for_calcs',
-            'sp500_cagr_end',
-            'sp500_10y_cagr',
-            'bc_10year'
-        ]]
-
         result_df = result_df.rename(columns={
             'bc_10year': 'treasure_10y_yield',
         })
@@ -1324,7 +1353,7 @@ class Ticker:
             result_df['weight_of_equity'] * result_df['cost_of_equity'],
             4
         )
-        return result_df
+        return result_df[_WACC_COLUMNS]
 
     def _add_discount_rate_section(self, ws, last_wacc, add_cell, add_border, bold, orange_fill, thin,
                                     treasury_avg_row=None):
@@ -1810,29 +1839,7 @@ class Ticker:
 
         # Use pre-fetched cash value if available, otherwise fetch internally
         if cash_value is None:
-            bs_df = self.quarterly_balance_sheet().df()
-            cash_value = 0
-            if not bs_df.empty:
-                cash_rows = bs_df[bs_df['Breakdown'].str.contains('Cash, Cash Equivalents & Short Term Investments', na=False)]
-                if not cash_rows.empty:
-                    date_columns = [col for col in bs_df.columns if col != 'Breakdown']
-                    if date_columns:
-                        cash_value_original = cash_rows.iloc[0][date_columns[0]]
-                        if pd.isna(cash_value_original) or cash_value_original == '*':
-                            cash_value = 0
-                        else:
-                            if finance_currency == 'USD':
-                                cash_value = cash_value_original
-                            else:
-                                latest_bs_date = pd.to_datetime(date_columns[0])
-                                currency_df = self.currency(finance_currency + '=X')
-                                currency_df['report_date'] = _to_datetime_us(currency_df['report_date'])
-                                exchange_rate_row = currency_df[currency_df['report_date'] <= latest_bs_date].tail(1)
-                                if not exchange_rate_row.empty:
-                                    _exchange_rate = exchange_rate_row.iloc[0]['close']
-                                    cash_value = round(float(cash_value_original) / float(_exchange_rate), 2)
-                                else:
-                                    cash_value = float(cash_value_original)
+            cash_value = self._dcf_cash_usd(finance_currency)
 
         add_cell("C", row, cash_value, number_format='#,##0')
 
@@ -1963,6 +1970,21 @@ class Ticker:
         sell_rule = CellIsRule(operator='equal', formula=['"Sell"'], font=red_font)
         ws.conditional_formatting.add(f'F{current_price_row}:F{margin_row}', sell_rule)
 
+    def _dcf_cash_usd(self, currency: str) -> float:
+        """Use the latest quarter's stable V2 key, independent of display labels."""
+        url = self.huggingface_client.get_url_path(stock_statement)
+        rows = self.duckdb_client.query(load_sql("select_dcf_cash", ticker=self.ticker, url=url))
+        if rows.empty or pd.isna(rows.iloc[0]["cash"]):
+            raise ValueError(f"Cannot calculate DCF for {self.ticker}: quarterly cash and short-term investments are unavailable.")
+        cash = float(rows.iloc[0]["cash"])
+        if currency == "USD":
+            return cash
+        rates = self.currency(currency + "=X")
+        rates = rates[rates["report_date"] <= pd.Timestamp(rows.iloc[0]["report_date"])].sort_values("report_date")
+        if rates.empty or not np.isfinite(rates.iloc[-1]["close"]) or rates.iloc[-1]["close"] <= 0:
+            raise ValueError(f"Cannot calculate DCF for {self.ticker}: missing {currency} exchange rate.")
+        return round(cash / float(rates.iloc[-1]["close"]), 2)
+
     def dcf_data(self) -> Dict:
         """Compute a full DCF valuation and return structured data.
 
@@ -2008,11 +2030,11 @@ class Ticker:
             return (end_val / start_val) ** 0.5 - 1
 
         # ========== 1. Fetch all required data ==========
-        wacc_df = self.wacc()
+        wacc_df = self._wacc(require_latest=True)
         if wacc_df.empty:
             raise ValueError(
                 f"Cannot calculate DCF for {self.ticker}: WACC data is unavailable. "
-                f"This typically means the ticker has no financial statements (e.g. ETFs, indices)."
+                f"Check quarterly debt, interest expense and tax inputs."
             )
         last_wacc = wacc_df.iloc[-1]
 
@@ -2029,7 +2051,14 @@ class Ticker:
 
         ttm_fcf_df = self.ttm_fcf()
         ttm_revenue_df = self.ttm_revenue()
-        bs_df = self.quarterly_balance_sheet().df()
+        for frame, column, label in (
+            (ttm_fcf_df, "ttm_free_cash_flow_usd", "free cash flow"),
+            (ttm_revenue_df, "ttm_total_revenue_usd", "revenue"),
+        ):
+            if frame.empty or not np.isfinite(frame.iloc[-1][column]):
+                raise ValueError(f"Cannot calculate DCF for {self.ticker}: TTM {label} is unavailable.")
+        if pd.Timestamp(ttm_fcf_df.iloc[-1]["report_date"]) != pd.Timestamp(ttm_revenue_df.iloc[-1]["report_date"]):
+            raise ValueError(f"Cannot calculate DCF for {self.ticker}: TTM cash flow and revenue periods differ.")
         mc_df = self.market_capitalization()
         price_df = self.price()
         fcf_margin_df = self.annual_fcf_margin()
@@ -2170,23 +2199,15 @@ class Ticker:
         eps_cagr_display = eps_cagr if eps_cagr is not None else 0.0
 
         # ========== 5. TTM values ==========
-        base_fcf = 0
-        if not ttm_fcf_df.empty:
-            base_fcf = float(ttm_fcf_df.iloc[-1]['ttm_free_cash_flow_usd'])
-
-        ttm_revenue_value = 0
-        ttm_revenue_label = "TTM Revenue N/A"
-        ttm_period = ""
-        end_date = pd.Timestamp.now().strftime("%Y-%m-%d")
-        if not ttm_revenue_df.empty:
-            latest_ttm_rev = ttm_revenue_df.iloc[-1]
-            ttm_revenue_value = float(latest_ttm_rev['ttm_total_revenue_usd'])
-            quarters = json.loads(latest_ttm_rev['report_date_2_revenue'])
-            quarter_dates = sorted(quarters.keys())
-            start_date = pd.to_datetime(quarter_dates[0]).strftime("%Y-%m-%d")
-            end_date = pd.to_datetime(quarter_dates[-1]).strftime("%Y-%m-%d")
-            ttm_revenue_label = f"TTM Revenue (USD | {start_date} ~ {end_date})"
-            ttm_period = f"{start_date} ~ {end_date}"
+        base_fcf = float(ttm_fcf_df.iloc[-1]['ttm_free_cash_flow_usd'])
+        latest_ttm_rev = ttm_revenue_df.iloc[-1]
+        ttm_revenue_value = float(latest_ttm_rev['ttm_total_revenue_usd'])
+        quarters = json.loads(latest_ttm_rev['report_date_2_revenue'])
+        quarter_dates = sorted(quarters.keys())
+        start_date = pd.to_datetime(quarter_dates[0]).strftime("%Y-%m-%d")
+        end_date = pd.to_datetime(quarter_dates[-1]).strftime("%Y-%m-%d")
+        ttm_revenue_label = f"TTM Revenue (USD | {start_date} ~ {end_date})"
+        ttm_period = f"{start_date} ~ {end_date}"
 
         # ========== 6. 10-year FCF projections ==========
         ttm_end_date = pd.to_datetime(end_date)
@@ -2242,28 +2263,7 @@ class Ticker:
         ev = sum(v / (1 + discount_rate) ** i for i, v in enumerate(total_values, 1))
 
         # ========== 8. Cash from balance sheet ==========
-        cash_value = 0.0
-        if not bs_df.empty:
-            cash_rows = bs_df[bs_df['Breakdown'].str.contains(
-                'Cash, Cash Equivalents & Short Term Investments', na=False)]
-            if not cash_rows.empty:
-                date_columns = [col for col in bs_df.columns if col != 'Breakdown']
-                if date_columns:
-                    cash_val_orig = cash_rows.iloc[0][date_columns[0]]
-                    if not pd.isna(cash_val_orig) and cash_val_orig != '*':
-                        if finance_currency == 'USD':
-                            cash_value = float(cash_val_orig)
-                        else:
-                            latest_bs_date = pd.to_datetime(date_columns[0])
-                            currency_df = self.currency(finance_currency + '=X')
-                            currency_df['report_date'] = _to_datetime_us(currency_df['report_date'])
-                            ex_row = currency_df[
-                                currency_df['report_date'] <= latest_bs_date].tail(1)
-                            if not ex_row.empty:
-                                cash_value = round(
-                                    float(cash_val_orig) / float(ex_row.iloc[0]['close']), 2)
-                            else:
-                                cash_value = float(cash_val_orig)
+        cash_value = self._dcf_cash_usd(finance_currency)
 
         # ========== 9. Shares & current price ==========
         shares_outstanding = 0.0
@@ -3034,9 +3034,10 @@ class Ticker:
         symbols = symbols[symbols != self.ticker]
         symbols = pd.concat([pd.Series([self.ticker]), symbols], ignore_index=True)
 
-        ttm_roic_sql = load_sql("select_ttm_roic_by_industry",
-                                stock_statement=self.huggingface_client.get_url_path(stock_statement),
-                                symbols=", ".join(f"'{s}'" for s in symbols))
+        symbol_list = ", ".join(f"'{s}'" for s in symbols)
+        inputs = load_sql("statement_roic_inputs", symbols=symbol_list,
+                          url=self.huggingface_client.get_url_path(stock_statement))
+        ttm_roic_sql = load_sql("select_ttm_roic_by_industry", roic_inputs=inputs, symbols=symbol_list)
         ttm_roic_table = self.duckdb_client.query(ttm_roic_sql)
 
         ttm_roic_table['report_date'] = _to_datetime_us(ttm_roic_table['report_date'])
@@ -3292,35 +3293,19 @@ class Ticker:
     def _calculate_yoy_growth(self, item_name: str, period_type: str, finance_type: str) -> pd.DataFrame:
         url = self.huggingface_client.get_url_path(stock_statement)
         metric_name = item_name.replace('total_', '')  # For naming consistency in output
-        ttm_filter = "AND report_date != 'TTM'" if period_type == 'quarterly' else ''
-
         sql = load_sql("select_metric_calculate_yoy_growth_by_symbol",
-                       ticker = self.ticker,
-                       url = url,
-                       metric_name = metric_name,
-                       item_name = item_name,
-                       period_type = period_type,
-                       finance_type = finance_type,
-                       ttm_filter = ttm_filter)
+                       ticker=self.ticker, url=url, metric_name=metric_name,
+                       metric_expression=_metric_expression(item_name),
+                       period_type=period_type, finance_type=finance_type)
         return self.duckdb_client.query(sql)
 
-
-    def _generate_margin(self, margin_type: str, period_type: str, numerator_item: str,
+    def _generate_margin(self, period_type: str, numerator_item: str,
                          margin_column: str) -> pd.DataFrame:
-        url = self.huggingface_client.get_url_path('stock_statement')
-        ttm_filter = "AND report_date != 'TTM'" if period_type == 'quarterly' else ""
-        finance_type_filter = \
-            "AND finance_type = 'income_statement'" if margin_type in ['gross', 'operating', 'net', 'ebitda'] \
-            else "AND finance_type in ('income_statement', 'cash_flow')" if margin_type == 'fcf' \
-            else ""
-        sql = load_sql("select_margin_for_symbol",
-                       ticker = self.ticker,
-                       url = url,
-                       numerator_item = numerator_item,
-                       margin_column = margin_column,
-                       period_type = period_type,
-                       ttm_filter = ttm_filter,
-                       finance_type_filter = finance_type_filter)
+        url = self.huggingface_client.get_url_path(stock_statement)
+        sql = load_sql("select_margin_for_symbol", ticker=self.ticker, url=url,
+                       numerator_item=numerator_item, margin_column=margin_column,
+                       metric_expression=_metric_expression(numerator_item),
+                       period_type=period_type)
         return self.duckdb_client.query(sql)
 
     def _query_data(self, table_name: str) -> pd.DataFrame:
@@ -3335,40 +3320,25 @@ class Ticker:
         return self.duckdb_client.query(sql)
 
     def _statement(self, finance_type: str, period_type: str) -> Statement:
-        url = self.huggingface_client.get_url_path(stock_statement)
-        sql = load_sql("select_statement_by_symbol",
-                       url=url,
-                       ticker=self.ticker,
-                       finance_type=finance_type,
-                       period_type=period_type)
-        df = self.duckdb_client.query(sql)
-        stock_statements = self._dataframe_to_stock_statements(df=df)
-        if finance_type == income_statement:
-            template_type = income_statement_template_type(df)
-            template = load_finance_template(income_statement, template_type)
-            finance_values_map = self._get_finance_values_map(statements=stock_statements, finance_template=template)
-            stmt = IncomeStatement(finance_template=template, income_finance_values=finance_values_map)
-            printer = PrintVisitor()
-            stmt.accept(printer)
-            return printer.get_statement()
-        elif finance_type == balance_sheet:
-            template_type = balance_sheet_template_type(df)
-            template = load_finance_template(balance_sheet, template_type)
-            finance_values_map = self._get_finance_values_map(statements=stock_statements, finance_template=template)
-            stmt = BalanceSheet(finance_template=template, income_finance_values=finance_values_map)
-            printer = PrintVisitor()
-            stmt.accept(printer)
-            return printer.get_statement()
-        elif finance_type == cash_flow:
-            template_type = cash_flow_template_type(df)
-            template = load_finance_template(cash_flow, template_type)
-            finance_values_map = self._get_finance_values_map(statements=stock_statements, finance_template=template)
-            stmt = BalanceSheet(finance_template=template, income_finance_values=finance_values_map)
-            printer = PrintVisitor()
-            stmt.accept(printer)
-            return printer.get_statement()
+        market = "HK" if self.ticker.upper().endswith(".HK") else "US"
+        url = self.huggingface_client.get_url_path(stock_statement, market=market)
+        sql = load_sql("select_statement_by_symbol", url=url, ticker=self.ticker,
+                       finance_type=finance_type, period_type=period_type)
+        rows = self.duckdb_client.query(sql)
+        code = self.company_meta.statement_template_code(self.ticker)
+        bundle = self.duckdb_client.statement_templates(market)
+        if bundle is None:
+            template = load_finance_template(finance_type, statement_template_type(code))
         else:
-            raise ValueError(f"unknown finance type: {finance_type}")
+            layouts = bundle["templates"]
+            layout = layouts.get(code, layouts[bundle["default"]])
+            template = parse_finance_template_rows(layout[finance_type])
+        values = self._get_finance_values_map(self._dataframe_to_stock_statements(rows), template)
+        statement_class = BalanceSheet if finance_type == balance_sheet else IncomeStatement
+        statement = statement_class(finance_template=template, income_finance_values=values)
+        printer = PrintVisitor(bundle["labels"] if bundle else None)
+        statement.accept(printer)
+        return printer.get_statement()
 
     @staticmethod
     def _dataframe_to_stock_statements(df: pd.DataFrame) -> List[StockStatement]:
@@ -3403,7 +3373,7 @@ class Ticker:
         finance_values = defaultdict(list)
 
         for statement in statements:
-            period = "TTM" if statement.report_date == "TTM" else (
+            period = "TTM" if statement.period_type == "TTM" else (
                 "3M" if statement.period_type == "quarterly" else "12M")
             value = FinanceValue(
                 finance_key=statement.item_name,

@@ -16,6 +16,10 @@ class MetadataResponse:
         self.status_code = response.status_code
         self.headers = response.headers
 
+    @property
+    def content(self):
+        return self.response.content
+
     def json(self):
         try:
             return self.response.json()

@@ -10,6 +10,7 @@ class FinanceItem:
     spec: Optional[str]
     ref: Optional[str]
     industry: Optional[str]
+    label_key: Optional[str] = None
 
     def children_is_empty(self) -> bool:
         return not self.children

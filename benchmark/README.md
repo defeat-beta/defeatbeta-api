@@ -115,7 +115,7 @@ Every call is classified:
   that exits is `crashed`. Both are replaced and the shard continues.
 
 Every erroring call, and every ticker that timed out or crashed, is rerun in an
-isolated install of the baseline release (`release-0.0.62` by default). A call
+isolated install of the baseline release (`release-0.0.63` by default). A call
 whose result is worse than in the baseline is a regression and fails the run:
 an error where the baseline returned data, or an unexpected error where the
 baseline raised a business error. Errors that also occur in the baseline are

@@ -1,0 +1,994 @@
+{
+  "FinancialTemplateStore": {
+    "template": [
+      {
+        "key": "EQT07",
+        "title": "TOTAL_REVENUE",
+        "children": [
+          {
+            "key": "EQKSG",
+            "title": "DIVIDEND_INCOME_REVENUE"
+          },
+          {
+            "key": "EQDBM",
+            "title": "INTEREST_INCOME_REVENUE"
+          },
+          {
+            "key": "EQKQZ",
+            "title": "FEES_AND_COMMISSION_INCOME"
+          },
+          {
+            "key": "EQ9XH",
+            "title": "RENTAL_REVENUE"
+          },
+          {
+            "key": "EQV9E",
+            "title": "REALIZED_GAIN_LOSS_ON_INVESTMENT_PROPERTIES_REVENUE"
+          },
+          {
+            "key": "EQMR1",
+            "title": "NET_FOREIGN_EXCHANGE_GAIN_LOSS_REVENUE",
+            "children": [
+              {
+                "key": "EQZJR",
+                "title": "REALIZED_GAIN_LOSS_ON_FOREIGN_CURRENCY_EXCHANGE_REVENUE",
+                "children": [
+                  {
+                    "key": "EQ27R",
+                    "title": "REALIZED_GAIN_ON_FOREIGN_CURRENCY_EXCHANGE"
+                  },
+                  {
+                    "key": "EQBK2",
+                    "title": "REALIZED_LOSS_ON_FOREIGN_CURRENCY_EXCHANGE"
+                  }
+                ]
+              },
+              {
+                "key": "EQ89U",
+                "title": "UNREALIZED_GAIN_LOSS_ON_FOREIGN_CURRENCY_EXCHANGE_REVENUE",
+                "children": [
+                  {
+                    "key": "EQ93Y",
+                    "title": "UNREALIZED_GAIN_ON_FOREIGN_CURRENCY_EXCHANGE"
+                  },
+                  {
+                    "key": "EQYHV",
+                    "title": "UNREALIZED_LOSS_ON_FOREIGN_CURRENCY_EXCHANGE"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "EQ4HK",
+            "title": "NET_INVESTMENT_INCOME_REVENUE",
+            "children": [
+              {
+                "key": "EQQP4",
+                "title": "REALIZED_GAIN_LOSS_ON_INVESTMENTS_REVENUE",
+                "children": [
+                  {
+                    "key": "EQJCS",
+                    "title": "REALIZED_GAIN_LOSS_ON_INVESTMENT_SECURITIES_REVENUE",
+                    "children": [
+                      {
+                        "key": "EQ9M3",
+                        "title": "SALE_OF_INVESTMENT_SECURITIES_OF_UNAFFILIATED_ISSUERS"
+                      },
+                      {
+                        "key": "EQ66W",
+                        "title": "SALE_OF_INVESTMENT_SECURITIES_OF_AFFILIATED_ISSUERS"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "EQP94",
+                    "title": "REALIZED_GAIN_LOSS_ON_DERIVATIVES_REVENUE",
+                    "children": [
+                      {
+                        "key": "EQ8K8",
+                        "title": "REALIZED_GAIN_LOSS_ON_WRITTEN_OPTIONS"
+                      },
+                      {
+                        "key": "EQZOT",
+                        "title": "REALIZED_GAIN_LOSS_ON_FUTURES_CONTRACTS"
+                      },
+                      {
+                        "key": "EQOCS",
+                        "title": "REALIZED_GAIN_LOSS_ON_INTEREST_RATE_SWAP_CONTRACTS"
+                      },
+                      {
+                        "key": "EQBKL",
+                        "title": "REALIZED_GAIN_LOSS_ON_OTHER_DERIVATIVES"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "EQ6T1",
+                    "title": "OTHER_REALIZED_INVESTMENT_INCOME_REVENUE"
+                  }
+                ]
+              },
+              {
+                "key": "EQPUK",
+                "title": "FAIR_VALUE_OR_UNREALIZED_GAIN_LOSS_ON_INVESTMENTS_REVENUE",
+                "children": [
+                  {
+                    "key": "EQNHW",
+                    "title": "UNREALIZED_GAIN_LOSS_ON_INVESTMENT_SECURITIES_REVENUE",
+                    "children": [
+                      {
+                        "key": "EQQZ2",
+                        "title": "UNREALIZED_GAIN_ON_INVESTMENT_SECURITIES"
+                      },
+                      {
+                        "key": "EQONG",
+                        "title": "UNREALIZED_LOSS_ON_INVESTMENT_SECURITIES"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "EQ329",
+                    "title": "UNREALIZED_GAIN_LOSS_ON_DERIVATIVES_REVENUE",
+                    "children": [
+                      {
+                        "key": "EQQF4",
+                        "title": "UNREALIZED_GAIN_LOSS_ON_WRITTEN_OPTIONS"
+                      },
+                      {
+                        "key": "EQWIE",
+                        "title": "UNREALIZED_GAIN_LOSS_ON_FUTURES_CONTRACTS"
+                      },
+                      {
+                        "key": "EQTF0",
+                        "title": "UNREALIZED_GAIN_LOSS_ON_INTEREST_RATE_SWAP_CONTRACTS"
+                      },
+                      {
+                        "key": "EQA2Z",
+                        "title": "UNREALIZED_GAIN_LOSS_ON_OTHER_DERIVATIVES",
+                        "children": [
+                          {
+                            "key": "EQ909",
+                            "title": "UNREALIZED_GAIN_ON_OTHER_DERIVATIVES"
+                          },
+                          {
+                            "key": "EQ2EO",
+                            "title": "UNREALIZED_LOSS_ON_OTHER_DERIVATIVES"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "key": "EQFNB",
+                    "title": "OTHER_UNREALIZED_INVESTMENT_INCOME_REVENUE"
+                  }
+                ]
+              },
+              {
+                "key": "EQIOF",
+                "title": "IMPAIRMENT_REVERSALS_OF_INVESTMENTS_REVENUE"
+              },
+              {
+                "key": "EQCQF",
+                "title": "OTHER_INVESTMENT_INCOME_REVENUE"
+              }
+            ]
+          },
+          {
+            "key": "EQ0K3",
+            "title": "OTHER_REVENUE"
+          }
+        ]
+      },
+      {
+        "key": "EQWMI",
+        "title": "TOTAL_EXPENSES",
+        "children": [
+          {
+            "key": "EQP3F",
+            "title": "ADMINISTRATION_FEES"
+          },
+          {
+            "key": "EQE9I",
+            "title": "DIRECTOR_AND_TRUSTEE_FEES"
+          },
+          {
+            "key": "EQ0YG",
+            "title": "STAFF_COSTS"
+          },
+          {
+            "key": "EQER5",
+            "title": "INSURANCE_FEES"
+          },
+          {
+            "key": "EQJ44",
+            "title": "OCCUPANCY_AND_EQUIPMENT_EXPENSE"
+          },
+          {
+            "key": "EQCRC",
+            "title": "RENT_EXPENSE"
+          },
+          {
+            "key": "EQ35Q",
+            "title": "RESTRUCTURING_EXPENSE"
+          },
+          {
+            "key": "EQNXO",
+            "title": "ORGANIZATION_EXPENSE"
+          },
+          {
+            "key": "EQP83",
+            "title": "ADVISORY_MANAGEMENT_FEES"
+          },
+          {
+            "key": "EQ7SN",
+            "title": "SUBADVISOR_FEES"
+          },
+          {
+            "key": "EQUAM",
+            "title": "PERFORMANCE_FEES"
+          },
+          {
+            "key": "EQ19F",
+            "title": "EXPENSES_ON_REPORTS_TO_SHAREHOLDERS_INVESTORS"
+          },
+          {
+            "key": "EQ56S",
+            "title": "SELLING_AND_MARKETING_EXPENSES"
+          },
+          {
+            "key": "EQ77G",
+            "title": "ACCOUNTING_FEES"
+          },
+          {
+            "key": "EQ68O",
+            "title": "AUDITOR_FEES"
+          },
+          {
+            "key": "EQPXO",
+            "title": "NON_AUDIT_FEES_PAID_TO_AUDITOR"
+          },
+          {
+            "key": "EQ29O",
+            "title": "LEGAL_FEES"
+          },
+          {
+            "key": "EQQMC",
+            "title": "OTHER_CONSULTANT_PROFESSIONAL_FEES"
+          },
+          {
+            "key": "EQJVY",
+            "title": "CUSTODIAN_FEES"
+          },
+          {
+            "key": "EQ4HU",
+            "title": "TRANSACTION_COSTS"
+          },
+          {
+            "key": "EQW6O",
+            "title": "LISTING_STOCK_EXCHANGE_FEES"
+          },
+          {
+            "key": "EQDSU",
+            "title": "REGISTRATION_FEES"
+          },
+          {
+            "key": "EQMUE",
+            "title": "TRANSFER_AGENT_FEES"
+          },
+          {
+            "key": "EQMZM",
+            "title": "LIQUIDITY_FEES"
+          },
+          {
+            "key": "EQGJ9",
+            "title": "OTHER_PROVISION_EXPENSE_WRITE_BACK"
+          },
+          {
+            "key": "EQTDM",
+            "title": "DIVIDEND_FEES"
+          },
+          {
+            "key": "EQC28",
+            "title": "INTEREST_EXPENSE_NET_OF_CAPITALIZED_INTEREST"
+          },
+          {
+            "key": "EQZN2",
+            "title": "OTHER_FINANCE_EXPENSES"
+          },
+          {
+            "key": "EQGBH",
+            "title": "TAXES_OTHER_THAN_INCOME_TAXES"
+          },
+          {
+            "key": "EQK97",
+            "title": "DEPRECIATION_AMORTIZATION_AND_DEPLETION",
+            "children": [
+              {
+                "key": "EQTFV",
+                "title": "DEPRECIATION_AND_AMORTIZATION",
+                "children": [
+                  {
+                    "key": "EQQR7",
+                    "title": "DEPRECIATION"
+                  },
+                  {
+                    "key": "EQFUT",
+                    "title": "AMORTIZATION"
+                  }
+                ]
+              },
+              {
+                "key": "EQ2FU",
+                "title": "DEPLETION"
+              }
+            ]
+          },
+          {
+            "key": "EQA3N",
+            "title": "FEE_WAIVERS",
+            "children": [
+              {
+                "key": "EQW93",
+                "title": "ADVISOR_MANAGEMENT_FEE_WAIVER"
+              },
+              {
+                "key": "EQIJE",
+                "title": "OTHER_WAIVERS"
+              }
+            ]
+          },
+          {
+            "key": "EQ0JZ",
+            "title": "OTHER_FEES"
+          },
+          {
+            "key": "EQK87",
+            "title": "OTHER_INCOME_EXPENSES"
+          }
+        ]
+      },
+      {
+        "key": "EQHE5",
+        "title": "PRETAX_INCOME"
+      },
+      {
+        "key": "EQYDI",
+        "title": "PROVISION_FOR_INCOME_TAX",
+        "children": [
+          {
+            "key": "EQYG4",
+            "title": "CURRENT_TAX"
+          },
+          {
+            "key": "EQY5L",
+            "title": "DEFERRED_TAX"
+          },
+          {
+            "key": "EQRQN",
+            "title": "DOMESTIC_TAX"
+          },
+          {
+            "key": "EQ02Z",
+            "title": "FOREIGN_TAX"
+          },
+          {
+            "key": "EQUIK",
+            "title": "OTHER_TAX",
+            "children": [
+              {
+                "key": "EQCT3",
+                "title": "DOUBLE_TAX_RELIEF"
+              },
+              {
+                "key": "EQSAV",
+                "title": "TAX_ON_FOREIGN_EXCHANGE_ADJUSTMENTS"
+              },
+              {
+                "key": "EQGRP",
+                "title": "ASSOCIATE_TAX"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "EQBTD",
+        "title": "EARNINGS_FROM_EQUITY_INTEREST_POST_TAX"
+      },
+      {
+        "key": "EQVHZ",
+        "title": "NET_INCOME_FROM_CONTINUING_OPERATIONS"
+      },
+      {
+        "key": "EQCB1",
+        "title": "DISCONTINUED_OPERATIONS"
+      },
+      {
+        "key": "EQYBK",
+        "title": "EXTRAORDINARY_ITEMS"
+      },
+      {
+        "key": "EQMDW",
+        "title": "OTHER_NET_OF_TAXES_ADJUSTMENTS"
+      },
+      {
+        "key": "EQGH5",
+        "title": "NET_INCOME_AFTER_EXTRAORDINARY_ITEMS_AND_DISCONTINUED_OPERATIONS"
+      },
+      {
+        "key": "EQL8B",
+        "title": "NON_CONTROLLING_MINORITY_INTERESTS_INCOME_STATEMENT",
+        "label_key": "NON_CONTROLLING_MINORITY_INTERESTS"
+      },
+      {
+        "key": "EQ7WE",
+        "title": "NET_INCOME_AFTER_NON_CONTROLLING_MINORITY_INTERESTS"
+      },
+      {
+        "key": "EQE1V",
+        "title": "PREFERRED_OTHER_STOCK_DISTRIBUTION",
+        "children": [
+          {
+            "key": "EQXW1",
+            "title": "PREFERRED_STOCK_DIVIDENDS",
+            "children": [
+              {
+                "key": "EQ5Y0",
+                "title": "DISTRIBUTIONS_TO_PREFER_STOCKHOLDERS_FROM_NET_INVESTMENT_INCOME"
+              },
+              {
+                "key": "EQYZV",
+                "title": "DISTRIBUTIONS_TO_PREFER_STOCKHOLDERS_FROM_NET_REALIZED_GAIN"
+              }
+            ]
+          },
+          {
+            "key": "EQ2EF",
+            "title": "OTHER_DISTRIBUTIONS"
+          }
+        ]
+      },
+      {
+        "key": "EQUVT",
+        "title": "NET_INCOME_AVAILABLE_TO_COMMON_STOCKHOLDERS"
+      },
+      {
+        "key": "EQVF1",
+        "title": "DILUTION_TO_EARNINGS"
+      },
+      {
+        "key": "EQEO0",
+        "title": "DILUTED_NET_INCOME_AVAILABLE_TO_COMMON_STOCKHOLDERS"
+      },
+      {
+        "key": "EQ2SS",
+        "title": "TOTAL_GROSS_DIVIDENDS",
+        "children": [
+          {
+            "key": "EQAGM",
+            "title": "COMMON_SHARES_GROSS_DIVIDENDS"
+          },
+          {
+            "key": "EQWKO",
+            "title": "SPECIAL_GROSS_DIVIDENDS"
+          },
+          {
+            "key": "EQTCJ",
+            "title": "PREFERRED_GROSS_DIVIDENDS"
+          }
+        ]
+      },
+      {
+        "key": "EQYSH",
+        "title": "UNADJUSTED_REVENUE",
+        "display": false
+      },
+      {
+        "key": "EQNN0",
+        "title": "COMMON_DIVIDEND_PER_SHARE"
+      },
+      {
+        "key": "EQ0B5",
+        "title": "SPECIAL_DIVIDEND_PER_SHARE"
+      },
+      {
+        "key": "EQUT8",
+        "title": "PREFERRED_DIVIDEND_PER_SHARE"
+      },
+      {
+        "key": "EQBQ4",
+        "title": "BASIC_EPS",
+        "children": [
+          {
+            "key": "EQOD7",
+            "title": "BASIC_EPS_FROM_CONTINUING_OPERATIONS"
+          },
+          {
+            "key": "EQUTI",
+            "title": "BASIC_EPS_FROM_DISCONTINUED_OPERATIONS"
+          },
+          {
+            "key": "EQWPH",
+            "title": "BASIC_EPS_FROM_NET_INVESTMENT_INCOME"
+          },
+          {
+            "key": "EQAOV",
+            "title": "BASIC_EPS_FROM_NET_REALIZED_AND_UNREALIZED_GAIN_LOSS_ON_INVESTMENTS"
+          }
+        ]
+      },
+      {
+        "key": "EQ4P8",
+        "title": "DILUTED_EPS",
+        "children": [
+          {
+            "key": "EQ72T",
+            "title": "DILUTED_EPS_FROM_CONTINUING_OPERATIONS"
+          },
+          {
+            "key": "EQFOD",
+            "title": "DILUTED_EPS_FROM_DISCONTINUED_OPERATIONS"
+          },
+          {
+            "key": "EQ5AQ",
+            "title": "DILUTED_EPS_FROM_NET_INVESTMENT_INCOME"
+          },
+          {
+            "key": "EQCW2",
+            "title": "DILUTED_EPS_FROM_NET_REALIZED_AND_UNREALIZED_GAIN_LOSS_ON_INVESTMENTS"
+          }
+        ]
+      },
+      {
+        "key": "EQEZO",
+        "title": "BASIC_WEIGHTED_AVERAGE_SHARES_OUTSTANDING"
+      },
+      {
+        "key": "EQAFC",
+        "title": "DILUTED_WEIGHTED_AVERAGE_SHARES_OUTSTANDING"
+      },
+      {
+        "key": "EQKCR",
+        "title": "REPORTED_NORMALIZED_BASIC_EPS"
+      },
+      {
+        "key": "EQRDC",
+        "title": "REPORTED_NORMALIZED_DILUTED_EPS"
+      },
+      {
+        "key": "ComprehensiveIncome",
+        "title": "COMPREHENSIVE_INCOME",
+        "children": [
+          {
+            "key": "EQHNA",
+            "title": "COMPREHENSIVE_INCOME_ATTRIBUTABLE_TO_COMPANY",
+            "children": [
+              {
+                "key": "EQQIJ",
+                "title": "COMPREHENSIVE_INCOME_INCLUDING_NON_CONTROLLING_INTERESTS",
+                "children": [
+                  {
+                    "key": "EQRV2",
+                    "title": "TOTAL_NET_INCOME_AFTER_EXTRAORDINARY_ITEMS_AND_DISCONTINUED_OPERATIONS_COMPREHENSIVE_INCOME"
+                  },
+                  {
+                    "key": "EQR5E",
+                    "title": "NET_INCOME_AFTER_NON_CONTROLLING_MINORITY_INTERESTS_COMPREHENSIVE_INCOME"
+                  },
+                  {
+                    "key": "EQQQB",
+                    "title": "OTHER_COMPREHENSIVE_INCOME_NET_OF_TAX",
+                    "children": [
+                      {
+                        "key": "EQXLJ",
+                        "title": "COMPREHENSIVE_INCOME_CUMULATIVE_FOREIGN_EXCHANGE_TRANSLATION_NET_OF_TAX"
+                      },
+                      {
+                        "key": "EQX2D",
+                        "title": "COMPREHENSIVE_INCOME_INVESTMENTS_GAIN_LOSS_NET_OF_TAX"
+                      },
+                      {
+                        "key": "EQF2Q",
+                        "title": "COMPREHENSIVE_INCOME_ASSET_REVALUATION_GAIN_LOSS_NET_OF_TAX"
+                      },
+                      {
+                        "key": "EQUX3",
+                        "title": "COMPREHENSIVE_INCOME_GAIN_LOSS_FROM_CASH_FLOW_HEDGES_NET_OF_TAX"
+                      },
+                      {
+                        "key": "EQOK2",
+                        "title": "COMPREHENSIVE_INCOME_PENSION_AND_OTHER_POST_RETIREMENT_BENEFIT_PLANS_NET_OF_TAX"
+                      },
+                      {
+                        "key": "EQAP8",
+                        "title": "COMPREHENSIVE_INCOME_OTHER_NET_OF_TAX"
+                      },
+                      {
+                        "key": "EQHGZ",
+                        "title": "OTHER_COMPREHENSIVE_INCOME_BEFORE_TAX",
+                        "children": [
+                          {
+                            "key": "EQPV5",
+                            "title": "COMPREHENSIVE_INCOME_CUMULATIVE_FOREIGN_EXCHANGE_TRANSLATION_BEFORE_TAX"
+                          },
+                          {
+                            "key": "EQMUW",
+                            "title": "COMPREHENSIVE_INCOME_ASSET_REVALUATION_GAIN_LOSS_BEFORE_TAX"
+                          },
+                          {
+                            "key": "EQ0P8",
+                            "title": "COMPREHENSIVE_INCOME_GAIN_LOSS_FROM_CASH_FLOW_HEDGES_BEFORE_TAX"
+                          },
+                          {
+                            "key": "EQPG7",
+                            "title": "COMPREHENSIVE_INCOME_PENSION_AND_OTHER_POST_RETIREMENT_BENEFIT_PLANS_BEFORE_TAX"
+                          },
+                          {
+                            "key": "EQ6MY",
+                            "title": "COMPREHENSIVE_INCOME_OTHER_BEFORE_TAX"
+                          }
+                        ]
+                      },
+                      {
+                        "key": "EQTGS",
+                        "title": "INCOME_TAX_EFFECT_OF_OTHER_COMPREHENSIVE_INCOME_ITEMS"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "key": "EQWJJ",
+                "title": "COMPREHENSIVE_INCOME_ATTRIBUTABLE_TO_NON_CONTROLLING_INTERESTS"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "IncomeStatementOperatingMetrics",
+        "title": "INCOME_STATEMENT_OPERATING_METRICS",
+        "children": [
+          {
+            "key": "ClosedEndFundIndustry",
+            "title": "CLOSED_END_FUND_INDUSTRY",
+            "children": [
+              {
+                "key": "EQPQO",
+                "title": "PORTFOLIO_TURNOVER_RATIO"
+              },
+              {
+                "key": "EQY4Q",
+                "title": "NET_INCOME_RATIO"
+              },
+              {
+                "key": "EQ9DG",
+                "title": "GROSS_EXPENSE_RATIO"
+              },
+              {
+                "key": "EQDCG",
+                "title": "NET_EXPENSE_RATIO"
+              },
+              {
+                "key": "EQ0Z0",
+                "title": "ONGOING_CHARGE"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "IncomeStatementSupplemental",
+        "title": "INCOME_STATEMENT_SUPPLEMENTAL",
+        "children": [
+          {
+            "key": "ClosedEndFundIncomeStatementSupplemental",
+            "title": "CLOSED_END_FUND_INCOME_STATEMENT_SUPPLEMENTAL",
+            "children": [
+              {
+                "key": "EQLAB",
+                "title": "GROSS_INVESTMENT_INCOME_CLOSED_END_FUND_SUPPLEMENTAL"
+              },
+              {
+                "key": "EQ0IP",
+                "title": "TOTAL_OPERATING_EXPENSES_CLOSED_END_FUND_SUPPLEMENTAL"
+              },
+              {
+                "key": "EQG13",
+                "title": "NET_INVESTMENT_INCOME_CLOSED_END_FUND_SUPPLEMENTAL"
+              },
+              {
+                "key": "EQ8WZ",
+                "title": "INTEREST_EXPENSE_CLOSED_END_FUND_SUPPLEMENTAL"
+              },
+              {
+                "key": "EQVOY",
+                "title": "TRANSACTION_COST_CLOSED_END_FUND_SUPPLEMENTAL"
+              },
+              {
+                "key": "EQ66L",
+                "title": "TRAIL_COMMISSIONS_CLOSED_END_FUND_SUPPLEMENTAL"
+              },
+              {
+                "key": "EQDZH",
+                "title": "FINANCIAL_SERVICES_COMPENSATION_SCHEME_CLOSED_END_FUND_SUPPLEMENTAL"
+              },
+              {
+                "key": "EQ38T",
+                "title": "VAT_IRRECOVERABLE_RECOVERED_CLOSED_END_FUND_SUPPLEMENTAL"
+              },
+              {
+                "key": "EQMHB",
+                "title": "PROPERTY_EXPENSES_CLOSED_END_FUND_SUPPLEMENTAL"
+              }
+            ]
+          },
+          {
+            "key": "ReportedNormalizedAndOperatingIncomeExpenseSupplemental",
+            "title": "REPORTED_NORMALIZED_AND_OPERATING_INCOME_EXPENSE_SUPPLEMENTAL",
+            "children": [
+              {
+                "key": "EQ2CG",
+                "title": "TOTAL_REVENUE_AS_REPORTED_SUPPLEMENTAL"
+              },
+              {
+                "key": "EQKB9",
+                "title": "OPERATING_EXPENSE_AS_REPORTED_SUPPLEMENTAL"
+              },
+              {
+                "key": "EQWUK",
+                "title": "REPORTED_NET_INVESTMENT_INCOME"
+              },
+              {
+                "key": "EQ2JK",
+                "title": "REPORTED_NORMALIZED_INCOME"
+              },
+              {
+                "key": "EQOBD",
+                "title": "REPORTED_EFFECTIVE_TAX_RATE"
+              },
+              {
+                "key": "EQGNU",
+                "title": "REPORTED_TAX_EFFECT_OF_IRREGULAR_ITEMS"
+              },
+              {
+                "key": "EQMYI",
+                "title": "REPORTED_NORMALIZED_OPERATING_PROFIT"
+              },
+              {
+                "key": "EQ982",
+                "title": "REPORTED_NORMALIZED_EBIT"
+              },
+              {
+                "key": "EQSTJ",
+                "title": "REPORTED_NORMALIZED_EBITDA"
+              }
+            ]
+          },
+          {
+            "key": "OperatingIncomeExpensesSupplemental",
+            "title": "OPERATING_INCOME_EXPENSES_SUPPLEMENTAL",
+            "children": [
+              {
+                "key": "EQKU0",
+                "title": "RENT_EXPENSE_SUPPLEMENTAL"
+              },
+              {
+                "key": "EQ0NG",
+                "title": "RESEARCH_AND_DEVELOPMENT_EXPENSES_SUPPLEMENTAL"
+              },
+              {
+                "key": "EQRYP",
+                "title": "DEPRECIATION_AMORTIZATION_AND_DEPLETION_SUPPLEMENTAL",
+                "children": [
+                  {
+                    "key": "EQVPV",
+                    "title": "DEPRECIATION_AND_AMORTIZATION_SUPPLEMENTAL",
+                    "children": [
+                      {
+                        "key": "EQF4S",
+                        "title": "DEPRECIATION_SUPPLEMENTAL"
+                      },
+                      {
+                        "key": "EQ6JQ",
+                        "title": "AMORTIZATION_SUPPLEMENTAL"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "EQ5MZ",
+                    "title": "DEPLETION_SUPPLEMENTAL"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "NonOperatingIncomeExpensesSupplemental",
+            "title": "NON_OPERATING_INCOME_EXPENSES_SUPPLEMENTAL",
+            "children": [
+              {
+                "key": "EQL1Y",
+                "title": "NET_INTEREST_INCOME_EXPENSE_SUPPLEMENTAL",
+                "children": [
+                  {
+                    "key": "EQHEY",
+                    "title": "INTEREST_EXPENSE_NET_OF_CAPITALIZED_INTEREST_SUPPLEMENTAL",
+                    "children": [
+                      {
+                        "key": "EQKBJ",
+                        "title": "GROSS_INTEREST_SUPPLEMENTAL"
+                      },
+                      {
+                        "key": "EQMRD",
+                        "title": "INTEREST_CAPITALIZED_SUPPLEMENTAL"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "EQVIJ",
+                    "title": "INTEREST_INCOME_SUPPLEMENTAL"
+                  }
+                ]
+              },
+              {
+                "key": "IrregularItemsSupplemental",
+                "title": "IRREGULAR_ITEMS_SUPPLEMENTAL",
+                "children": [
+                  {
+                    "key": "EQ0HS",
+                    "title": "DISPOSAL_OF_BUSINESSES_SUPPLEMENTAL"
+                  },
+                  {
+                    "key": "EQP67",
+                    "title": "ASSET_DISPOSALS_SUPPLEMENTAL"
+                  },
+                  {
+                    "key": "EQ3YT",
+                    "title": "IMPAIRMENT_WRITE_OFF_WRITE_DOWN_OF_CAPITAL_ASSETS_SUPPLEMENTAL"
+                  },
+                  {
+                    "key": "EQQCJ",
+                    "title": "GOODWILL_IMPAIRMENT_WRITE_OFF_SUPPLEMENTAL"
+                  },
+                  {
+                    "key": "EQ5C8",
+                    "title": "IMPAIRMENT_WRITE_OFF_WRITE_DOWN_OF_OTHER_ASSETS_SUPPLEMENTAL"
+                  },
+                  {
+                    "key": "EQ5F1",
+                    "title": "GAIN_LOSS_ON_EXTINGUISHMENT_OF_DEBT_SUPPLEMENTAL"
+                  },
+                  {
+                    "key": "EQQTB",
+                    "title": "DEBT_RESTRUCTURING_SUPPLEMENTAL"
+                  },
+                  {
+                    "key": "EQ4BU",
+                    "title": "LITIGATION_INCOME_EXPENSE_SUPPLEMENTAL"
+                  },
+                  {
+                    "key": "EQMRQ",
+                    "title": "MERGER_AND_ACQUISITION_INCOME_EXPENSE_SUPPLEMENTAL"
+                  },
+                  {
+                    "key": "EQSFK",
+                    "title": "RESTRUCTURING_AND_REORGANIZATION_EXPENSE_SUPPLEMENTAL"
+                  },
+                  {
+                    "key": "EQSKT",
+                    "title": "OTHER_IRREGULAR_INCOME_EXPENSES_SUPPLEMENTAL"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "EmployeeCostsAndProfessionalFeesSupplemental",
+            "title": "EMPLOYEE_COSTS_AND_PROFESSIONAL_FEES_SUPPLEMENTAL",
+            "children": [
+              {
+                "key": "EQD3V",
+                "title": "PENSION_AND_OTHER_EMPLOYEE_BENEFITS_COSTS_SUPPLEMENTAL"
+              },
+              {
+                "key": "EQMBU",
+                "title": "STOCK_BASED_COMPENSATION_SUPPLEMENTAL"
+              },
+              {
+                "key": "EQV6Q",
+                "title": "DIRECTORS_REMUNERATION_SUPPLEMENTAL"
+              },
+              {
+                "key": "EQ2P9",
+                "title": "AUDITOR_FEES_SUPPLEMENTAL"
+              },
+              {
+                "key": "EQNTN",
+                "title": "NON_AUDIT_FEES_PAID_TO_AUDITOR_SUPPLEMENTAL"
+              }
+            ]
+          },
+          {
+            "key": "EQH87",
+            "title": "RECOVERIES_FROM_TENANTS"
+          },
+          {
+            "key": "EQ06E",
+            "title": "FEES_CHARGED_BY_ADVISOR_MANAGER",
+            "children": [
+              {
+                "key": "EQPCR",
+                "title": "PROPERTY_ASSET_MANAGEMENT_FEES_CHARGED"
+              },
+              {
+                "key": "EQLLM",
+                "title": "EXPENDITURES_PROCESSED"
+              },
+              {
+                "key": "EQ53B",
+                "title": "OTHER_FEES_EXPENSES_CHARGED"
+              }
+            ]
+          },
+          {
+            "key": "EQVY6",
+            "title": "FEES_RECEIVED_FOR_ADVISORY_MANAGEMENT_SERVICES",
+            "children": [
+              {
+                "key": "EQJOU",
+                "title": "PROPERTY_ASSET_MANAGEMENT_FEES_RECEIVED"
+              },
+              {
+                "key": "EQRI4",
+                "title": "EXPENDITURES_REIMBURSED"
+              },
+              {
+                "key": "EQFOW",
+                "title": "OTHER_FEES_EXPENSES_RECEIVED"
+              }
+            ]
+          },
+          {
+            "key": "EQKL6",
+            "title": "LEASE_REVENUE_FROM_JOINT_VENTURES"
+          }
+        ]
+      },
+      {
+        "key": "EQQWX",
+        "title": "EBIT"
+      },
+      {
+        "key": "EQHEI",
+        "title": "EBITDA"
+      },
+      {
+        "key": "EQR8M",
+        "title": "NORMALIZED_EBITDA"
+      },
+      {
+        "key": "EQHQA",
+        "title": "NORMALIZED_INCOME"
+      },
+      {
+        "key": "EQAKX",
+        "title": "TOTAL_UNUSUAL_ITEMS"
+      },
+      {
+        "key": "EQ5FP",
+        "title": "TOTAL_UNUSUAL_ITEMS_EXCLUDING_GOODWILL"
+      },
+      {
+        "key": "EQNHK",
+        "title": "TAX_EFFECT_OF_UNUSUAL_ITEMS"
+      },
+      {
+        "key": "EQ4ZG",
+        "title": "TAX_RATE_CALCULATED"
+      }
+    ]
+  }
+}

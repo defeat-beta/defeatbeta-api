@@ -57,14 +57,14 @@ def generate(directory):
             write(name, f"""SELECT symbol, CAST(DATE '1900-01-01' + CAST(i * 365 AS INTEGER) AS VARCHAR) report_date,
                  {value} AS {field} FROM symbols, range(126) t(i)
                  WHERE i % (1 + ordinal % 3) = 0 ORDER BY symbol, report_date""")
-        write("stock_statement", """SELECT symbol, '2025-09-30' report_date, item_name,
+        write("stock_statement_v2", """SELECT symbol, '2025-09-30' report_date, item_name,
                  1000.0 + ordinal item_value, finance_type, period_type
             FROM symbols,
                  (VALUES ('quarterly'), ('annual')) periods(period_type),
-                 (VALUES ('income_statement', 'total_revenue'), ('income_statement', 'net_income'),
-                         ('income_statement', 'gross_profit'), ('balance_sheet', 'current_assets'),
-                         ('balance_sheet', 'total_assets'), ('cash_flow', 'operating_cash_flow'),
-                         ('cash_flow', 'free_cash_flow'), ('cash_flow', 'depreciation_amortization_depletion'))
+                 (VALUES ('income_statement', 'total_revenue'), ('income_statement', 'net_income_available_to_common_stockholders'),
+                         ('income_statement', 'gross_profit'), ('balance_sheet', 'total_current_assets'),
+                         ('balance_sheet', 'total_assets'), ('cash_flow', 'cash_flow_from_operating_activities_indirect'),
+                         ('cash_flow', 'capital_expenditure_calculated'), ('cash_flow', 'cash_flow_from_investing_activities'))
                  items(finance_type, item_name) ORDER BY symbol, finance_type, period_type, item_name""")
         write("stock_revenue_breakdown", """SELECT symbol, 'revenue-by-segment' breakdown,
             'Revenue by Segment' breakdown_name, 'quarterly' period_type, '2025-09-30' report_date,

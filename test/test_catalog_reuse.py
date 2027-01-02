@@ -108,6 +108,15 @@ class TestCatalogReuse(unittest.TestCase):
         self.assertEqual(len(self.calls), 1)
         self.client._hf_client.get_shared_data_update_time.assert_not_called()
 
+    def test_statement_template_reuses_catalog_without_exposing_internal_metadata(self):
+        self.write_catalog("US", [{"cik_str": 1, "ticker": "MAIN", "title": "Example",
+                                   "financial_currency": "USD", "financials_template": "B"}])
+        self.assertEqual(self.us.statement_template_code("MAIN"), "B")
+        self.assertIsNone(self.us.statement_template_code("MISSING"))
+        self.assertNotIn("financials_template", self.us.get_all_companies_info()[0])
+        self.assertEqual(len(self.calls), 1)
+        self.assertIsNone(self.hk.statement_template_code("0700.HK"))
+
     def test_symbol_selection_preserves_sql_values_dtypes_and_empty_results(self):
         for company, symbols in ((self.us, ("AAPL", "ZZZ", "MISSING")),
                                   (self.hk, ("0700.HK", "MISSING"))):

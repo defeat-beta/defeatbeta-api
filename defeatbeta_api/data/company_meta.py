@@ -49,7 +49,7 @@ class CompanyMeta:
         self.duckdb_client = get_duckdb_client(http_proxy=self.http_proxy, log_level=log_level, config=config)
         self.log_level = log_level
 
-    def _get_all_companies(self) -> pd.DataFrame:
+    def _catalog(self) -> pd.DataFrame:
         sql = load_sql(
             "select_all_companies",
             url=self.company_tickers_url,
@@ -58,6 +58,14 @@ class CompanyMeta:
             identifier_alias=self._identifier_alias,
         )
         return self.duckdb_client._query_catalog(sql)
+
+    def _get_all_companies(self) -> pd.DataFrame:
+        return self._catalog().drop(columns=["financials_template"])
+
+    def statement_template_code(self, symbol: str) -> Optional[str]:
+        catalog = self._catalog()
+        codes = catalog.loc[catalog["symbol"] == symbol, "financials_template"].dropna()
+        return None if codes.empty else codes.iloc[0]
 
     def _get_company_by_symbol(self, symbol: str) -> pd.DataFrame:
         companies = self._get_all_companies()

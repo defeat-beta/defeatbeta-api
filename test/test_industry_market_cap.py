@@ -103,10 +103,10 @@ class TestIndustryMarketCap(unittest.TestCase):
         statements = []
         for symbol, income, revenue, equity in [('A', 10, 20, 100), ('B', -5, 10, -50), ('D', 5, 5, 50)]:
             for date in ('2023-03-31', '2023-06-30', '2023-09-30', '2023-12-31'):
-                for item, value in [('net_income_common_stockholders', income),
-                                    ('total_revenue', revenue), ('stockholders_equity', equity)]:
+                for item, value in [('net_income_available_to_common_stockholders', income),
+                                    ('total_revenue', revenue), ('equity_attributable_to_parent_stockholders', equity)]:
                     statements.append((symbol, date, item, value, 'quarterly'))
-        self.parquet('stock_statement', 'symbol VARCHAR, report_date VARCHAR, item_name VARCHAR, '
+        self.parquet('stock_statement_v2', 'symbol VARCHAR, report_date VARCHAR, item_name VARCHAR, '
                      'item_value DECIMAL(18,4), period_type VARCHAR', statements)
         self.parquet('exchange_rate', 'symbol VARCHAR, report_date VARCHAR, close DECIMAL(16,4)',
                      [('CNY=X', '2023-01-01', 2)])

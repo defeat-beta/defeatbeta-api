@@ -1,3 +1,4 @@
+from html import escape
 from dataclasses import dataclass
 
 import pandas as pd
@@ -21,7 +22,7 @@ class Statement:
     def print_pretty_table(self):
         if in_notebook():
             html = (f"<div style=\"font-family: 'JetBrains Mono', Consolas, monospace; white-space: pre;\">\n"
-                        f"{self.table}"
+                        f"{escape(self.table)}"
                     f"\n</div>")
             display(HTML(html))
         else:

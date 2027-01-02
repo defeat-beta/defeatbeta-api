@@ -45,13 +45,19 @@ class FinanceStatement(ABC):
                    items: List['FinanceItem'],
                    layer: int) -> None:
         for item in items:
-            if self._children_is_empty(item):
-                row = self._get_row(item)
-                visitor.visit_row(parent_item, item, row, layer, False)
-            else:
-                row = self._get_row(item)
-                visitor.visit_row(parent_item, item, row, layer, True)
+            row = self._get_row(item)
+            has_children = any(self._has_data(child) for child in item.get_children())
+            if has_children and row is None:
+                # Yahoo includes section headings with no series of their own.
+                row = [None] * len(self.get_date())
+            visitor.visit_row(parent_item, item, row, layer, has_children)
+            if has_children:
                 self._visit_row(visitor, item, item.get_children(), layer + 1)
+
+    def _has_data(self, item: FinanceItem) -> bool:
+        return bool(self.get_finance_values().get(item.get_title())) or any(
+            self._has_data(child) for child in item.get_children()
+        )
 
     def _get_row(self, item: 'FinanceItem') -> Optional[List['FinanceValue']]:
         dates = self.get_date()
@@ -66,10 +72,3 @@ class FinanceStatement(ABC):
             found = _find_finance_value_by_date(values, d)
             ordered_values.append(found)
         return ordered_values
-
-    def _children_is_empty(self, item):
-        for child in item.get_children():
-            row = self._get_row(child)
-            if row is not None:
-                return False
-        return True

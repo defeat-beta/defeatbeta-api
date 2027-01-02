@@ -11,7 +11,7 @@ WITH quarterly_data AS (
         '{ttm_net_income_url}'
     WHERE
         symbol = '{ticker}'
-        AND item_name = 'net_income_common_stockholders'
+        AND item_name = 'net_income_available_to_common_stockholders'
         AND period_type = 'quarterly'
         AND item_value IS NOT NULL
         AND report_date != 'TTM'
@@ -34,7 +34,7 @@ sliding_window AS (
                 ORDER BY CAST(report_date AS DATE)
                 ROWS BETWEEN 3 PRECEDING AND CURRENT ROW
             ) AS ttm_net_income,
-            COUNT(*) OVER (
+            COUNT(DISTINCT continuous_id) OVER (
                 PARTITION BY symbol
                 ORDER BY CAST(report_date AS DATE)
                 ROWS BETWEEN 3 PRECEDING AND CURRENT ROW

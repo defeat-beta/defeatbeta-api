@@ -27,7 +27,7 @@ def subject():
     """Return a ticker with a WACC row and no annual statement data."""
     ticker = Ticker.__new__(Ticker)
     ticker.ticker = "AAA"
-    ticker.wacc = Mock(return_value=pd.DataFrame([WACC]))
+    ticker._wacc = Mock(return_value=pd.DataFrame([WACC]))
     ticker.annual_revenue_yoy_growth = Mock(return_value=pd.DataFrame(
         columns=["symbol", "report_date", "revenue", "prev_year_revenue", "yoy_growth"]))
     empty = Mock(return_value=pd.DataFrame())
@@ -41,6 +41,19 @@ def subject():
 
 
 class TestDcfDataWithoutStatements(unittest.TestCase):
+    def test_missing_or_misaligned_ttm_inputs(self):
+        ticker = subject()
+        ticker.annual_revenue_yoy_growth = Mock(return_value=pd.DataFrame([
+            {"report_date": "2025-12-31", "revenue": 100, "yoy_growth": 0.05}]))
+        ticker.ttm_revenue = Mock(return_value=pd.DataFrame([
+            {"report_date": "2026-06-30", "ttm_total_revenue_usd": 102}]))
+        with self.assertRaisesRegex(ValueError, "TTM free cash flow"):
+            ticker.dcf_data()
+        ticker.ttm_fcf = Mock(return_value=pd.DataFrame([
+            {"report_date": "2026-03-31", "ttm_free_cash_flow_usd": 0}]))
+        with self.assertRaisesRegex(ValueError, "periods differ"):
+            ticker.dcf_data()
+
     def test_missing_annual_revenue(self):
         with self.assertRaisesRegex(
                 ValueError, "Cannot calculate DCF for AAA: annual revenue data is unavailable"):
